@@ -68,7 +68,8 @@ El runtime del diseño (`support.js`) usa React 18.3.1 y Babel standalone 7.29.0
 | `diseno/` | Diseño original: `Gramola TV.dc.html`, `Gramola Movil.dc.html`, `Gramola Sistema.dc.html`, `support.js`, `_ds/`, `assets/`, `exports/`. |
 | `tools/build-tv.py` | Monta la tele desde el diseño. |
 | `web/app/index.html` | Tele montada (generada: no editar a mano). |
-| `web/index.html` | Web informativa. |
+| `web/index.html` · `web/site.css` | Web de presentación (vídeo, cómo se juega, modos, el micro, preguntas). Las insignias de descarga solo se activan si el servidor rellena sus enlaces. |
+| `web/assets/capturas/` | Capturas reales de la tele y del micro para la web. |
 | `web/tv/gramola-bridge.js` | El puente con lo real. |
 | `web/m/` | Web del micro: `index.html`, `m.css`, `m.js`, `manifest.webmanifest`, `sw.js`, `despierto.mp4`. |
 | `web/m/calentar.js` | Calentamiento vocal: respiración guiada y escalas que el móvil toca y el cantante repite (comprobadas con la misma detección de tono). |
@@ -80,4 +81,4 @@ El runtime del diseño (`support.js`) usa React 18.3.1 y Babel standalone 7.29.0
 | `server/server.js` | Salas, colores, bots, récords, canciones y estáticos. |
 | `tools/preparar-canciones.py`, `normalizar.py`, `megamix.py`, `caratulas.py`, `subir-canciones.sh` | Preparar, igualar, recortar el Megamix, buscar portadas y subir canciones (ver CANCIONES.md). |
 | `tools/demo-song.py` | Genera la canción de demostración original. |
-| `deploy/` | systemd, Apache/Plesk y script de despliegue. |
+| `deploy/` | systemd, Apache/Plesk y script de despliegue. `deploy/privado/` (fuera del repositorio) guarda lo que se publica aparte: páginas legales y el vídeo de la portada. |

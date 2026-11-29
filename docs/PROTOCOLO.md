@@ -16,7 +16,6 @@ Una conexión WebSocket en `/ws` por dispositivo; mensajes JSON con `type`.
 | `{type:"room", code, token, recovered, players}` | servidor → tele | Sala lista. `recovered:false` tras una reconexión = sala perdida (se avisa en pantalla). |
 | `{type:"players", players:[{id,slot,name,color,online,bot}]}` | servidor → tele | Lista de jugadores (cada cambio). `slot` 1–8 = color J1–J8. |
 | `{type:"pitch", p, n, v, lat}` | servidor → tele | Voz del jugador `p`: nota MIDI decimal o `null`, volumen 0–1, media latencia del móvil (ms). |
-| `{type:"input", p, key}` | servidor → tele | Botón del móvil: `up/down/left/right/ok/back/y`. |
 | `{type:"full-attempt", name}` | servidor → tele | Alguien intentó entrar con la sala llena. |
 | `{type:"state", screen, singers, turn?, mode?, song?}` | tele → servidor → móviles | Pantalla actual (`lobby`, `menu`, `songs`, `prepare`, `countdown`, `sing`, `pause`, `results`, `calibrate`…) y quién canta (los móviles muestran el micro solo a quien le toca y solo mandan voz en `sing`/`countdown`/`calibrate`). `mode` y `song:{title,artist}` son para la administración. |
 | `{type:"admin", action, text?}` | servidor → tele | Desde la administración: `toast` (aviso en pantalla) o `reload` (recargar la app). |
@@ -40,9 +39,9 @@ Una conexión WebSocket en `/ws` por dispositivo; mensajes JSON con `type`.
 | `{type:"replaced"}` | servidor → móvil | El mismo token ha entrado desde otro aparato: este deja de reclamar la plaza (pantalla «sesión abierta en otro móvil»). |
 | `{type:"closed"}` | servidor → tele | La sala se ha cerrado desde la administración: la tele olvida el código y pide una sala nueva. |
 | `{type:"error", code:"busy", msg}` | servidor → tele | No caben más salas (tope de 500 a la vez); la tele avisa y vuelve a pedir sala al cabo de 30 s. |
-| `{type:"pitch", n, v, lat}` · `{type:"input", key}` · `{type:"leave"}` | móvil → servidor | Voz (25/s), mando, salir. |
+| `{type:"pitch", n, v, lat}` · `{type:"leave"}` | móvil → servidor | Voz (25/s), salir. El móvil no hace de mando: el servidor descarta cualquier `input` que llegue de un móvil. |
 | `{type:"photo", data}` | móvil → servidor | Foto del jugador (cámara frontal, ≤48 KB). Solo se guarda en memoria mientras dura la sala. |
-| `{type:"react", e}` | móvil → servidor → tele | Reacción del público (`aplauso`, `fuego`, `corazon`, `estrella`, `risa`, `fiesta`); como mucho 4 por segundo por jugador. A la tele le llega con `p`, `name` y `color`. |
+| `{type:"react", e}` | móvil → servidor → tele | Reacción del público (`aplauso`, `fuego`, `corazon`, `estrella`, `risa`, `fiesta`, `micro`, `notas`, `cien`, `enamorado`, `manos`, `rock`; cualquier otra se descarta); como mucho 4 por segundo por jugador. A la tele le llega con `p`, `name` y `color`. |
 | `{type:"voto", para, v}` | móvil → servidor → tele | Voto del público (1 a 5 estrellas) a un cantante en los resultados; no a uno mismo; como mucho 5 por segundo. A la tele le llega con `p`. |
 | `{type:"roster", players}` · `{type:"host", online}` · `{type:"kicked"}` · `{type:"closed"}` | servidor → móvil | Lista de la sala, tele conectada o no, expulsado, sala cerrada. |
 | `{type:"resultado", r}` | servidor → móvil | Resultado de la canción: el móvil lo guarda en el historial (si está activado), revisa los logros y ofrece compartirlo como imagen (4 estilos). |

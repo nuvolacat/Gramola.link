@@ -11,7 +11,7 @@
 La tele es el escenario (**funciona en el navegador**) y cada móvil es un micrófono:
 escaneas el QR, eliges tu color y cantas. Gramola escucha el tono de cada voz y puntúa lo afinado que vas.
 
-![Versión](https://img.shields.io/badge/versi%C3%B3n-1.26.1129.1323-ec3013)
+![Versión](https://img.shields.io/badge/versi%C3%B3n-1.26.1129.1338-ec3013)
 ![Navegador](https://img.shields.io/badge/navegador-Edge%20%C2%B7%20Chrome%20%C2%B7%20Safari-1f6feb)
 ![PWA](https://img.shields.io/badge/micro-web%20%2B%20PWA-ec3013)
 ![Node.js 22+](https://img.shields.io/badge/Node.js-22%2B-5fa04e?logo=nodedotjs&logoColor=white)
@@ -32,15 +32,27 @@ escaneas el QR, eliges tu color y cantas. Gramola escucha el tono de cada voz y 
 
 <p>
 <img src="docs/readme/menu.png" width="26%" alt="Menú">
+<img src="docs/readme/preparar.png" width="26%" alt="Preparar partida">
 <img src="docs/readme/resultados.png" width="26%" alt="Resultados">
-<img src="docs/readme/pasa-el-micro.png" width="26%" alt="Pásalo">
 </p>
 
 <p>
-<img src="docs/readme/movil-01-unirse.png" width="19%" alt="Unirse">
+<img src="docs/readme/duelo.png" width="26%" alt="Duelo">
+<img src="docs/readme/pasalo.png" width="26%" alt="Pásalo">
+</p>
+
+<p>
+<img src="docs/readme/movil-01-unirse.png" width="19%" alt="Entrar en la sala">
 <img src="docs/readme/movil-02-color.png" width="19%" alt="Elegir color">
-<img src="docs/readme/movil-03-esperando.png" width="19%" alt="Esperando">
-<img src="docs/readme/movil-04-micro.png" width="19%" alt="Micro">
+<img src="docs/readme/movil-03-micro.png" width="19%" alt="Micro">
+<img src="docs/readme/movil-04-votar.png" width="19%" alt="Votar y animar">
+</p>
+
+<p>
+<img src="docs/readme/movil-05-compartir.png" width="19%" alt="Compartir el resultado">
+<img src="docs/readme/movil-06-historial.png" width="19%" alt="Historial y logros">
+<img src="docs/readme/movil-07-calentar.png" width="19%" alt="Calentar la voz">
+<img src="docs/readme/movil-08-afinador.png" width="19%" alt="Afinador y rango de voz">
 </p>
 
 </div>
@@ -51,7 +63,7 @@ escaneas el QR, eliges tu color y cantas. Gramola escucha el tono de cada voz y 
 
 1. Enciende Gramola en la tele. Tras la intro sale la **sala**: un código de 4 letras (tipo «MOKA») y su QR.
 2. Cada uno escanea el QR, pone su nombre y **elige su color** (8 colores, uno por persona). El móvil se convierte en un micro de su color.
-3. Con el mando se elige modo, canción y dificultad de cada cantante.
+3. Con el mando de la tele (o el teclado) se elige modo, canción y dificultad de cada cantante. Los móviles son solo micros.
 4. Las notas pasan por la línea roja: tu voz se dibuja con tu color y las notas se rellenan cuando aciertas. Las doradas valen doble.
 5. Al final: puntuación sobre 10.000, precisión, notas doradas, racha, mejor frase y tu **rango**
    (*Cantante de ducha, Aficionado, Promesa, Estrella, Leyenda, Mito*). Los récords se guardan.
@@ -80,20 +92,33 @@ escaneas el QR, eliges tu color y cantas. Gramola escucha el tono de cada voz y 
 - **Sonido**: «¡zzzup!» al moverse por cualquier opción, aplausos del público en los resultados y pausa que se desvanece con un «whooom».
 - **Mando**: las ayudas muestran los botones del mando de PlayStation (✕ ○ □ △ L1 R1); también funciona el mando de la tele.
 - **Aviso al arrancar**: tras el logo de nuvola, ~6 s indicando que es un proyecto gratuito, sin ánimo de lucro y sin relación con los artistas.
+- **Público**: quien no canta anima desde su móvil con 12 reacciones (aplausos, fuego, corazones…) que suben por la tele, y al acabar
+  vota a cada cantante de 1 a 5 estrellas; la tele saca la nota del público en los resultados.
+- **Calibración automática**: el móvil oye los pitidos de la tele y mide solo el retraso del micro (también se puede ajustar a mano).
 
-## 📱 El micro (PWA)
+## 📱 El micro (app web)
 
-- El micro **solo funciona con la app instalada** (PWA: «Añadir a pantalla de inicio»), que abre a pantalla completa. En el
-  navegador, el QR del subdominio `micro.` solo muestra cómo instalarla (con los pasos de Safari en iPhone) y el código
-  de la sala, para entrar desde la app escaneando otra vez o escribiéndolo. Dentro de la app se escanea el QR de la tele.
-- Al reabrir la app durante una partida (los móviles a veces la cierran en segundo plano) vuelve a su sala con su color.
-- Sin copiar contenido: ni selección de texto ni menú de pulsación larga (salvo en los campos para escribir).
-- **El tono se calcula en el propio móvil** (YIN) y solo viajan unos bytes 25 veces por segundo.
+El micro es una **web instalable** (PWA) en el subdominio `micro.`, adonde lleva el QR de la tele. Desde el navegador se instala
+con «Añadir a pantalla de inicio» (en iPhone, con los pasos de Safari) y se abre a pantalla completa; la página muestra también
+el código de la sala para entrar desde la app escaneando otra vez o escribiéndolo.
+
+- **El tono se calcula en el propio móvil** (YIN) y solo viajan unos bytes 25 veces por segundo: la voz no se graba ni se envía.
+- **Mientras cantas**: pantalla girada con tu nombre, tus puntos en directo y un micro de tu color; vibra al clavar una nota dorada
+  o una frase perfecta.
+- **Tu resultado** al acabar cada canción (puesto, puntos, precisión, notas doradas, racha y mejor frase) y **compartirlo como imagen**
+  en 4 estilos (póster, entrada, micro y marcador).
+- **Historial y logros**, guardados solo en el móvil (sin cuentas): mejores puntuaciones, medias y 10 logros.
+- **Calentar la voz**: respiración guiada y escalas que el móvil toca y tú repites, comprobadas con la misma detección de tono.
+- **Afinador y rango de voz**: qué nota cantas, cuánto te desvías y entre qué notas llega tu voz.
+- **Animar y votar** cuando cantan los demás (ver *Público*).
+- **Ajustes**: cada función se puede desactivar (vibración, pantalla siempre encendida, brillo bajo al cantar, aviso de batería,
+  reacciones, votos, historial, usar siempre el micro del móvil).
 - **La pantalla no se apaga** mientras se canta (Screen Wake Lock, con un plan B para móviles sin él): si se apagara, el micro dejaría de oír.
-- Se reconecta solo con el mismo color si se corta la wifi o se recarga.
-- **Foto del jugador** (opcional): la cámara frontal con un cuadro que muestra exactamente lo que saldrá; aparece en su tarjeta de la sala.
+- Al reabrir la app durante una partida vuelve a su sala con su color, y se reconecta solo si se corta la wifi.
+- **Foto del jugador** (opcional): la cámara frontal con un cuadro que muestra exactamente lo que saldrá en su tarjeta de la sala.
   No se guarda en el servidor: solo vive mientras dura la sala.
 - Usa siempre **el micrófono del propio móvil**, aunque haya auriculares conectados (AirPods, Bluetooth, cable).
+- Sin copiar contenido: ni selección de texto ni menú de pulsación larga (salvo en los campos para escribir).
 
 ## 🧱 Cómo está hecho
 
@@ -111,9 +136,11 @@ escaneas el QR, eliges tu color y cantas. Gramola escucha el tono de cada voz y 
 
 | Dirección | Qué es |
 |---|---|
-| `/` | Web informativa (qué es, cómo se juega, modos y capturas). |
-| subdominio `micro.` | El micro (adonde lleva el QR de la tele); se puede instalar como app. |
+| `/` | Web de presentación: vídeo, cómo se juega, modos con capturas, el micro, preguntas y botón **«¡A Cantar!»** que abre la tele. |
+| `/privacidad/` · `/soporte/` · `/legal/` | Política de privacidad, ayuda y aviso legal (retirada de contenidos). Llevan los datos del titular, así que no están en el repositorio: se publican aparte. |
+| subdominio `micro.` | El micro (adonde lleva el QR de la tele); se instala como app web. |
 | `/app` | La interfaz de la tele, a pantalla completa en el navegador. Con `TV_HOST` la tele tiene dominio propio (en su raíz) y `/app` redirige allí; con `SING_HOST`, la raíz del dominio principal es la web y la tele pasa a la raíz de `SING_HOST`. |
+| subdominio `admin.` | Administración (ver más abajo). |
 
 Más detalle en **[docs/ARQUITECTURA.md](docs/ARQUITECTURA.md)**, **[docs/PROTOCOLO.md](docs/PROTOCOLO.md)** y **[docs/PUNTUACION.md](docs/PUNTUACION.md)**.
 
