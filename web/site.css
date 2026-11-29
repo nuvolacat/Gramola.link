@@ -124,6 +124,11 @@ h2 b.red { font-weight: 800; color: var(--red); }
 .funciones b { display: block; font-size: 19px; font-weight: 800; margin-bottom: 4px; }
 .funciones span { color: var(--n7); font-size: 16px; }
 .tiendas { display: flex; flex-wrap: wrap; gap: 12px; justify-content: center; }
+/* En el ordenador, cada insignia centrada bajo su columna de funciones */
+@media (min-width: 561px) {
+  .tiendas { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 0; justify-items: center; }
+  .tienda { margin-right: 20px; }
+}
 /* Insignias oficiales de App Store y Google Play, a la misma altura */
 .tienda { display: block; line-height: 0; }
 .tienda img { height: 54px; width: auto; }

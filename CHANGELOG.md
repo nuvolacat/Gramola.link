@@ -2,6 +2,9 @@
 
 Versiones con el esquema `1.AA.MMDD.HHMM` (fecha y hora del despliegue).
 
+## 1.26.1129.0918
+- Web en el ordenador: cada insignia de tienda centrada bajo su columna de funciones (en el móvil, juntas y centradas).
+
 ## 1.26.1129.0917
 - Web: insignias de App Store y Google Play centradas.
 
