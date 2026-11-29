@@ -2,6 +2,9 @@
 
 Versiones con el esquema `1.AA.MMDD.HHMM` (fecha y hora del despliegue).
 
+## 1.26.1129.0916
+- Web, sección de la app: las insignias de las tiendas son ahora las oficiales de Apple («Consíguelo en el App Store») y Google («Disponible en Google Play»), en castellano y a la misma altura (54 px; 46 px en el móvil). Sin enlace en el entorno, la insignia sale apagada.
+
 ## 1.26.1129.0914
 - **Gramola Micro ya está en App Store.** La insignia de la web pasa a «Descárgala en App Store» con su enlace, la página del micro en un iPhone sin la app ofrece instalarla y Safari muestra el banner de la app (`TIENDA_IOS` y `APPLE_ID` en el entorno). La pregunta «¿Tengo que instalar algo?» dice que está en las dos tiendas.
 - Web en el móvil, mucho más corta (de unas 13 pantallas a 6): cada paso de «Cómo se juega» con su captura al lado del texto; los modos, las capturas de la app y las pantallas de la tele en tiras que se deslizan de lado; funciones de la app en dos columnas e insignias de las tiendas una junto a otra; botones del inicio del mismo ancho.

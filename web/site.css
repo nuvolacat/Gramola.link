@@ -124,12 +124,11 @@ h2 b.red { font-weight: 800; color: var(--red); }
 .funciones b { display: block; font-size: 19px; font-weight: 800; margin-bottom: 4px; }
 .funciones span { color: var(--n7); font-size: 16px; }
 .tiendas { display: flex; flex-wrap: wrap; gap: 12px; }
-.tienda { display: inline-flex; flex-direction: column; justify-content: center; min-width: 190px; padding: 10px 20px 12px; background: var(--ink); color: #fff;
-  text-decoration: none; font-weight: 800; font-size: 22px; line-height: 1.1; letter-spacing: -0.01em; }
-.tienda small { font-size: 12px; font-weight: 600; letter-spacing: .08em; text-transform: uppercase; opacity: .75; margin-bottom: 3px; }
-.tienda[aria-disabled="true"] { background: transparent; color: var(--ink); box-shadow: inset 0 0 0 2px var(--ink); cursor: default; }
-.tienda[aria-disabled="true"] small { color: var(--red7); opacity: 1; }
-a.tienda:not([aria-disabled]):hover { background: var(--red); }
+/* Insignias oficiales de App Store y Google Play, a la misma altura */
+.tienda { display: block; line-height: 0; }
+.tienda img { height: 54px; width: auto; }
+.tienda[aria-disabled="true"] { opacity: .35; pointer-events: none; }
+a.tienda:not([aria-disabled]):hover { opacity: .85; }
 .app-fotos { display: grid; grid-template-columns: repeat(4, minmax(0, 1fr)); gap: 24px 14px; align-content: start; }
 .app-fotos .phone { width: 100%; aspect-ratio: 390 / 844; object-fit: cover; box-shadow: 0 10px 24px rgba(45, 43, 43, .18); }
 .app-fotos .phone:nth-child(even) { margin-top: 40px; }
@@ -182,9 +181,8 @@ a:focus-visible, summary:focus-visible { outline: 4px solid var(--red); outline-
   .funciones li { padding: 12px 12px 14px 0; }
   .funciones b { font-size: 16px; line-height: 1.2; }
   .funciones span { font-size: 14px; line-height: 1.35; display: block; }
-  .tiendas { display: grid; grid-template-columns: 1fr 1fr; gap: 10px; margin-bottom: 28px; }
-  .tienda { min-width: 0; font-size: 19px; padding: 10px 14px 12px; }
-  .tienda small { font-size: 10.5px; }
+  .tiendas { gap: 10px; margin-bottom: 28px; }
+  .tienda img { height: 46px; }
 
   summary { font-size: 18px; }
   footer.foot { padding-bottom: 32px; }

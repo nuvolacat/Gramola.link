@@ -27,7 +27,7 @@
 <meta name="twitter:image" content="%%ORIGEN%%/assets/og/gramola-og.png?v=2">
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link href="https://fonts.googleapis.com/css2?family=Archivo:wght@300;400;600;800&display=swap" rel="stylesheet">
-<link rel="stylesheet" href="/site.css?v=20261129a">
+<link rel="stylesheet" href="/site.css?v=20261129b">
 </head>
 <body>
 <div class="wrap">
@@ -99,8 +99,8 @@
           <li><b>Sin cuentas ni anuncios</b><span>Tu voz no se graba: a la tele solo le llegan la nota y el volumen.</span></li>
         </ul>
         <div class="tiendas">
-          <a class="tienda" id="t-ios" aria-disabled="true"><small>Próximamente en</small>App Store</a>
-          <a class="tienda" id="t-android" aria-disabled="true"><small>Próximamente en</small>Google Play</a>
+          <a class="tienda" id="t-ios" aria-disabled="true"><img src="/assets/tiendas/app-store-es.svg" alt="Consíguelo en el App Store" width="120" height="40"></a>
+          <a class="tienda" id="t-android" aria-disabled="true"><img src="/assets/tiendas/google-play-es.png" alt="Disponible en Google Play" width="646" height="192"></a>
         </div>
       </div>
       <div class="app-fotos">
@@ -147,10 +147,10 @@
   </footer>
 </div>
 <script>
-// Cuando las apps estén en las tiendas, el servidor rellena sus enlaces y las insignias dejan de ser «Próximamente»
+// El servidor rellena los enlaces de las tiendas; sin enlace, la insignia sale apagada
 for (const [id, so] of [['t-ios', 'ios'], ['t-android', 'android']]) {
   const url = (document.querySelector('meta[name="gramola-tienda-' + so + '"]') || {}).content || '';
-  if (/^https:\/\//.test(url)) { const a = document.getElementById(id); a.href = url; a.removeAttribute('aria-disabled'); a.querySelector('small').textContent = so === 'ios' ? 'Descárgala en' : 'Disponible en'; }
+  if (/^https:\/\//.test(url)) { const a = document.getElementById(id); a.href = url; a.removeAttribute('aria-disabled'); }
 }
 </script>
 </body>
