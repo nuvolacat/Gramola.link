@@ -10,6 +10,7 @@ body { margin: 0; background: var(--bg); color: var(--ink); font-family: 'Archiv
 img { max-width: 100%; height: auto; display: block; }
 /* Capturas siempre en su proporción real */
 .shot, .gallery img { width: 100%; aspect-ratio: 16 / 9; object-fit: cover; }
+video.shot { display: block; background: #0e0f0f; height: auto; }
 /* Captura del móvil bajo cada paso, alineada con su columna */
 .cols3 > div { display: flex; flex-direction: column; }
 .cols3 .phone { align-self: center; width: min(260px, 70%); aspect-ratio: 390 / 844; object-fit: cover; height: auto; margin-top: 24px; box-shadow: 0 10px 24px rgba(45, 43, 43, .18); }
