@@ -408,7 +408,7 @@ async function handleHttp(req, res) {
   // Privacidad y soporte se sirven en un solo dominio: con SING_HOST, el principal (TV_HOST); si no, la web (WEB_HOST).
   // Desde cualquier otro (la web antigua, la tele, el micro), 301 a la misma página allí (las fichas de las tiendas enlazan la antigua)
   const legalHost = SING_HOST && TV_HOST ? TV_HOST : WEB_HOST;
-  const legal = url.pathname.match(/^\/(privacidad|soporte)(\/(index\.html)?)?$/);
+  const legal = url.pathname.match(/^\/(privacidad|soporte|legal)(\/(index\.html)?)?$/);
   if (legalHost && legal && hostName !== legalHost && (req.method === 'GET' || req.method === 'HEAD')) {
     res.writeHead(301, { location: 'https://' + legalHost + '/' + legal[1] + '/' });
     return res.end();

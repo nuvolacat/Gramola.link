@@ -2,6 +2,10 @@
 
 Versiones con el esquema `1.AA.MMDD.HHMM` (fecha y hora del despliegue).
 
+## 1.26.1129.1110
+- **Aviso legal** en `/legal/` (como privacidad y soporte, se sirve solo en el dominio principal y desde los demás hace 301): titular, proyecto gratuito y sin ánimo de lucro, canciones y derechos de terceros, procedimiento para pedir la retirada de un contenido, uso personal y doméstico, propiedad intelectual, responsabilidad y ley aplicable. Enlazado en el pie de la portada y desde Soporte.
+- Web: los botones son solo texto, sin flechas.
+
 ## 1.26.1129.0918
 - Web en el ordenador: cada insignia de tienda centrada bajo su columna de funciones (en el móvil, juntas y centradas).
 
