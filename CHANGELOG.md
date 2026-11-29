@@ -2,6 +2,9 @@
 
 Versiones con el esquema `1.AA.MMDD.HHMM` (fecha y hora del despliegue).
 
+## 1.26.1129.0917
+- Web: insignias de App Store y Google Play centradas.
+
 ## 1.26.1129.0916
 - Web, sección de la app: las insignias de las tiendas son ahora las oficiales de Apple («Consíguelo en el App Store») y Google («Disponible en Google Play»), en castellano y a la misma altura (54 px; 46 px en el móvil). Sin enlace en el entorno, la insignia sale apagada.
 

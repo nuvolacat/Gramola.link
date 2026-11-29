@@ -123,7 +123,7 @@ h2 b.red { font-weight: 800; color: var(--red); }
 .funciones li { border-top: 2px solid var(--ink); padding: 14px 20px 18px 0; }
 .funciones b { display: block; font-size: 19px; font-weight: 800; margin-bottom: 4px; }
 .funciones span { color: var(--n7); font-size: 16px; }
-.tiendas { display: flex; flex-wrap: wrap; gap: 12px; }
+.tiendas { display: flex; flex-wrap: wrap; gap: 12px; justify-content: center; }
 /* Insignias oficiales de App Store y Google Play, a la misma altura */
 .tienda { display: block; line-height: 0; }
 .tienda img { height: 54px; width: auto; }
