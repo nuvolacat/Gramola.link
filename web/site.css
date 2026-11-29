@@ -151,3 +151,43 @@ a:focus-visible, summary:focus-visible { outline: 4px solid var(--red); outline-
   .top .logo { height: 28px; }
   footer.foot { flex-wrap: wrap; }
 }
+
+/* Móvil: menos scroll. Pasos con la captura al lado, y modos, capturas y pantallas en tiras que se deslizan */
+@media (max-width: 560px) {
+  body { font-size: 17px; }
+  .hero { padding: 28px 0 40px; gap: 28px; }
+  .hero h1 { font-size: clamp(44px, 13vw, 60px); margin: 12px 0 16px; }
+  .cta-row .btn { flex: 1 1 0; font-size: 16px; padding: 15px 14px; gap: 8px; white-space: nowrap; }
+  section.block { padding: 36px 0 40px; }
+  section.block h2 { font-size: clamp(32px, 9.5vw, 40px); margin-bottom: 22px; }
+  .intro { margin: -6px 0 22px; }
+
+  .cols3 > div { display: grid; grid-template-columns: minmax(0, 1fr) 34%; column-gap: 16px; grid-template-rows: auto auto 1fr; align-content: start; padding: 16px 0 20px; }
+  .cols3 h3 { margin-top: 4px; }
+  .cols3 > div > :not(.phone) { grid-column: 1; }
+  .cols3 h3 { font-size: 21px; }
+  .cols3 p { font-size: 15px; }
+  .cols3 .phone { grid-column: 2; grid-row: 1 / span 3; width: 100%; margin: 4px 0 0; }
+
+  .modos, .gallery, .app-fotos { display: flex; gap: 12px; overflow-x: auto; scroll-snap-type: x mandatory; overscroll-behavior-x: contain;
+    margin: 0 calc(-1 * var(--gut)); padding: 0 var(--gut) 14px; scroll-padding: 0 var(--gut); scrollbar-width: none; }
+  .modos::-webkit-scrollbar, .gallery::-webkit-scrollbar, .app-fotos::-webkit-scrollbar { display: none; }
+  .modos > *, .gallery > *, .app-fotos > * { scroll-snap-align: start; }
+  .modos figure { flex: 0 0 84%; }
+  .gallery figure { flex: 0 0 88%; }
+  .app-fotos .phone { flex: 0 0 44%; width: 44%; }
+  .app-fotos .phone:nth-child(even) { margin-top: 0; }
+
+  .funciones { grid-template-columns: repeat(2, minmax(0, 1fr)); margin-bottom: 24px; }
+  .funciones li { padding: 12px 12px 14px 0; }
+  .funciones b { font-size: 16px; line-height: 1.2; }
+  .funciones span { font-size: 14px; line-height: 1.35; display: block; }
+  .tiendas { display: grid; grid-template-columns: 1fr 1fr; gap: 10px; margin-bottom: 28px; }
+  .tienda { min-width: 0; font-size: 19px; padding: 10px 14px 12px; }
+  .tienda small { font-size: 10.5px; }
+
+  summary { font-size: 18px; }
+  footer.foot { padding-bottom: 32px; }
+  footer.foot .legal-links { margin-right: 0; }
+  footer.foot .repo { width: 100%; }
+}

@@ -2,6 +2,10 @@
 
 Versiones con el esquema `1.AA.MMDD.HHMM` (fecha y hora del despliegue).
 
+## 1.26.1129.0914
+- **Gramola Micro ya está en App Store.** La insignia de la web pasa a «Descárgala en App Store» con su enlace, la página del micro en un iPhone sin la app ofrece instalarla y Safari muestra el banner de la app (`TIENDA_IOS` y `APPLE_ID` en el entorno). La pregunta «¿Tengo que instalar algo?» dice que está en las dos tiendas.
+- Web en el móvil, mucho más corta (de unas 13 pantallas a 6): cada paso de «Cómo se juega» con su captura al lado del texto; los modos, las capturas de la app y las pantallas de la tele en tiras que se deslizan de lado; funciones de la app en dos columnas e insignias de las tiendas una junto a otra; botones del inicio del mismo ancho.
+
 ## 1.26.1126.1747
 - Web, sección de la app: ocho capturas del móvil en dos filas (antes cuatro y mucho hueco). Se suman entrar en la sala con nombre y código, probar el micro (afinador y rango de voz), otro de los diseños para compartir y los ajustes.
 
