@@ -11,6 +11,13 @@ img { max-width: 100%; height: auto; display: block; }
 /* Capturas siempre en su proporción real */
 .shot, .gallery img { width: 100%; aspect-ratio: 16 / 9; object-fit: cover; }
 video.shot { display: block; background: #0e0f0f; height: auto; }
+.video { position: relative; }
+.play { position: absolute; left: 50%; top: 50%; transform: translate(-50%, -50%); width: 104px; height: 104px; border: 0; border-radius: 50%;
+  background: var(--red); color: #fff; cursor: pointer; display: grid; place-items: center; box-shadow: 0 12px 30px rgba(45, 43, 43, .35); transition: transform .15s; }
+.play svg { width: 46px; height: 46px; margin-left: 6px; }
+.play:hover { transform: translate(-50%, -50%) scale(1.06); }
+.play[hidden] { display: none; }
+@media (max-width: 560px) { .play { width: 76px; height: 76px; } .play svg { width: 34px; height: 34px; margin-left: 4px; } }
 /* Captura del móvil bajo cada paso, alineada con su columna */
 .cols3 > div { display: flex; flex-direction: column; }
 .cols3 .phone { align-self: center; width: min(260px, 70%); aspect-ratio: 390 / 844; object-fit: cover; height: auto; margin-top: 24px; box-shadow: 0 10px 24px rgba(45, 43, 43, .18); }
@@ -195,3 +202,4 @@ a:focus-visible, summary:focus-visible { outline: 4px solid var(--red); outline-
   footer.foot .legal-links { margin-right: 0; }
   footer.foot .repo { width: 100%; }
 }
+.play:focus-visible { outline: 4px solid var(--ink); outline-offset: 4px; }

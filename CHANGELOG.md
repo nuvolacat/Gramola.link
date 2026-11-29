@@ -2,6 +2,9 @@
 
 Versiones con el esquema `1.AA.MMDD.HHMM` (fecha y hora del despliegue).
 
+## 1.26.1129.1323
+- Portada: el vídeo ya no arranca solo. Un botón rojo de «play» en el centro lo inicia con sonido; al terminar vuelve el botón.
+
 ## 1.26.1129.1322
 - Portada de la web: el vídeo del anuncio sustituye a la captura del principio. Empieza solo y sin sonido (lo que permiten los navegadores), con controles para activar el sonido, y no se repite. El vídeo se publica aparte, fuera del repositorio.
 
