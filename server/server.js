@@ -159,7 +159,9 @@ function scanSongs(force) {
       newAt: novedades[d.name] || null,
     });
   }
-  out.sort((a, b) => a.title.localeCompare(b.title, 'es'));
+  // A–Z por la primera letra: los signos iniciales (¡ ¿ « " …) no cuentan
+  const sinSignos = t => String(t || '').replace(/^[^\p{L}\p{N}]+/u, '');
+  out.sort((a, b) => sinSignos(a.title).localeCompare(sinSignos(b.title), 'es'));
   songsCache = { at: Date.now(), list: out };
   return out;
 }

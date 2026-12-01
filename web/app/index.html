@@ -21,7 +21,7 @@
 <meta name="twitter:image" content="%%ORIGEN%%/privado/og-tele.png?v=1">
 <style>html,body{margin:0;background:#0e0f0f;overflow:hidden;cursor:none}</style>
 <script src="/vendor/qrcode.js"></script>
-<script src="/tv/gramola-bridge.js?v=1.26.1202.0014"></script>
+<script src="/tv/gramola-bridge.js?v=1.26.1202.0023"></script>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <script src="./support.js"></script>
@@ -73,7 +73,7 @@ a{color:var(--color-accent-700)}a:hover{color:var(--color-accent-600)}
   <div style="display:grid;grid-template-columns:1fr auto 1fr;align-items:center;border-top:2px solid var(--color-text);padding-top:20px;font-size:28px;font-weight:600">
     <img src="assets/nuvola/nuvola-tinta.png" alt="nuvola" style="display:block;height:44px;width:auto;position:relative;top:-7px">
     
-    <span style="color:var(--color-neutral-700);font-size:22px;font-weight:500;justify-self:center">1.26.1202.0014</span><span onClick="{{ onCredits }}" style="justify-self:end;display:flex;align-items:center;gap:12px;font-size:24px;font-weight:600;color:var(--color-neutral-700)"><span style="width:40px;height:40px;border-radius:50%;border:2px solid var(--color-text);display:flex;align-items:center;justify-content:center;font-size:18px;font-weight:800;color:var(--color-text)">{{ gk.y }}</span>Créditos</span>
+    <span style="color:var(--color-neutral-700);font-size:22px;font-weight:500;justify-self:center">1.26.1202.0023</span><span onClick="{{ onCredits }}" style="justify-self:end;display:flex;align-items:center;gap:12px;font-size:24px;font-weight:600;color:var(--color-neutral-700)"><span style="width:40px;height:40px;border-radius:50%;border:2px solid var(--color-text);display:flex;align-items:center;justify-content:center;font-size:18px;font-weight:800;color:var(--color-text)">{{ gk.y }}</span>Créditos</span>
   </div>
 </div>
 </sc-if>
@@ -726,7 +726,7 @@ class Component extends DCLogic {
   songsList(){const s=this.state;const key=[SONGS.length,GR.songsRev||0,s.query||'',s.lng,s.dec,s.gen,s.duoOnly?1:0,s.ord].join('|');if(this._sl&&this._sl.key===key)return this._sl.list;const list=this.songsList0();this._sl={key,list};return list;}
   songsList0(){const s=this.state;let l=SONGS.filter(x=>x.id);const q=norm(s.query||'');if(q)l=l.filter(x=>norm(x.title+' '+x.artist).includes(q));
     if(s.lng)l=l.filter(x=>x.lang===LANGS[s.lng]);if(s.dec){const y0=GR.decadeStart(DECS[s.dec]);l=l.filter(x=>x.year>=y0&&x.year<y0+10);}if(s.gen)l=l.filter(x=>x.genre===GENS[s.gen]);if(s.duoOnly)l=l.filter(x=>x.duo);
-    const o=ORDERS[s.ord],cmp=(a,b)=>a.localeCompare(b,'es');if(o==='A–Z')l.sort((a,b)=>cmp(a.title,b.title));else if(o==='Artista')l.sort((a,b)=>cmp(a.artist,b.artist));else if(o==='Década')l.sort((a,b)=>a.year-b.year);else l.sort((a,b)=>b.plays-a.plays);return GR.newFirst(l);}
+    const o=ORDERS[s.ord],cmp=(a,b)=>a.localeCompare(b,'es');if(o==='A–Z')l.sort((a,b)=>cmp(a.title.replace(/^[^\p{L}\p{N}]+/u,''),b.title.replace(/^[^\p{L}\p{N}]+/u,'')));else if(o==='Artista')l.sort((a,b)=>cmp(a.artist.replace(/^[^\p{L}\p{N}]+/u,''),b.artist.replace(/^[^\p{L}\p{N}]+/u,'')));else if(o==='Década')l.sort((a,b)=>a.year-b.year);else l.sort((a,b)=>b.plays-a.plays);return GR.newFirst(l);}
   searchKey(a){const f=this.state.search.f,KN=KB.length;let nf=f;const col=f<KN?f%10:(f===KN?1:f===KN+1?5:8);
     if(a==='l'){nf=f<KN?(f%10?f-1:f):Math.max(KN,f-1);}else if(a==='r'){nf=f<KN?(f%10<9?f+1:f):Math.min(KN+2,f+1);}
     else if(a==='u'){if(f>=KN)nf=30+col;else if(f>=10)nf=f-10;}else if(a==='d'){if(f<30)nf=f+10;else if(f<KN)nf=KN+(col<4?0:col<8?1:2);}

@@ -361,7 +361,8 @@
       const F = { borradores: s => s.draft, novedades: s => s.isNew, sinmegamix: s => !s.megamix, sinnorm: s => !s.normalized, portada: s => s.coverSource === 'original', duo: s => s.duet, nunca: s => !s.plays, video: s => s.hasVideo };
       if (F[sState.f]) l = l.filter(F[sState.f]);
       const k = sState.sort, d = sState.dir;
-      const val = s => k === 'record' ? (s.record ? s.record.score : -1) : k === 'megamix' ? (s.megamix ? 1 : 0) : s[k];
+      const sinSignos = t => String(t || '').replace(/^[^\p{L}\p{N}]+/u, '');   // ¡Chas! cuenta por la C
+      const val = s => k === 'record' ? (s.record ? s.record.score : -1) : k === 'megamix' ? (s.megamix ? 1 : 0) : k === 'title' ? sinSignos(s.title) : s[k];
       l.sort((a, b) => { const x = val(a), y = val(b); return (typeof x === 'string' ? x.localeCompare(y, 'es') : (x ?? -1) - (y ?? -1)) * d; });
       $('c-sub').textContent = `${l.length} de ${songs.length} · ${mb(l.reduce((a, s) => a + s.size, 0))}`;
       const nn = songs.filter(s => s.isNew).length; $('c-nn').textContent = nn ? `(${nn})` : '';

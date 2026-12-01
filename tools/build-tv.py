@@ -204,6 +204,10 @@ GRID_HTML = """      <div style="position:absolute;left:0;top:0;height:100%;tran
       </div>"""
 sub(r'      <sc-for list="\{\{ covers \}\}" as="s" hint-placeholder-count="5">.*?</sc-for>', GRID_HTML.replace('\\', '\\\\'), regex=True, name='rejilla: plantilla')
 # --- novedades (marcadas en la administración): primero en la lista, en su grupo «★»
+# --- orden A–Z: manda la primera letra (¡Chas!, ¿Qué?, «Título»… cuentan por su letra, no por el signo)
+K="a.title.replace(/^[^\\p{L}\\p{N}]+/u,'')"
+sub("cmp(a.title,b.title)", "cmp(" + K + ",b.title.replace(/^[^\\p{L}\\p{N}]+/u,''))", name="A–Z: ignora signos iniciales")
+sub("cmp(a.artist,b.artist)", "cmp(a.artist.replace(/^[^\\p{L}\\p{N}]+/u,''),b.artist.replace(/^[^\\p{L}\\p{N}]+/u,''))", name="Artista: ignora signos iniciales")
 sub("else l.sort((a,b)=>b.plays-a.plays);return l;}", "else l.sort((a,b)=>b.plays-a.plays);return GR.newFirst(l);}", name='novedades primero')
 sub("filters,covers,hasSongs:", "filters,covers,grid:GR.songGrid(this,list,sf),webHost:GR.webHost(),microHost:GR.microHost(),hasSongs:", name='rejilla y direcciones: datos')
 sub("else{if(a==='l')this.setState({songF:Math.max(0,s.songF-1)});else if(a==='r')this.setState({songF:Math.min(n-1,s.songF+1)});else if(a==='u')this.setState({zone:'filters',filterF:1});",

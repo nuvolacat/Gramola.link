@@ -2,6 +2,9 @@
 
 Versiones con el esquema `1.AA.MMDD.HHMM` (fecha y hora del despliegue).
 
+## 1.26.1202.0023
+- Orden A–Z (tele y listados de la administración): los signos iniciales (¡ ¿ « " …) no cuentan; «¡Chas!» queda en la C, «¿Qué pasa?» en la Q.
+
 ## 1.26.1202.0014
 - Admin, canciones: se pueden **seleccionar varias y retirarlas de golpe** («Retirar» en la barra de selección; van a Retiradas y se restauran igual que antes). Endpoint `POST /api/admin/songs/bulk-retire`.
 
