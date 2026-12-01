@@ -2,6 +2,9 @@
 
 Versiones con el esquema `1.AA.MMDD.HHMM` (fecha y hora del despliegue).
 
+## 1.26.1202.0026
+- Tele, avances: al pasar muchas canciones de golpe ya no se queda sin sonido. Solo se descarga la canción en la que se para (tras un instante), las que se dejan atrás se cancelan y los vecinos se precargan después.
+
 ## 1.26.1202.0023
 - Orden A–Z (tele y listados de la administración): los signos iniciales (¡ ¿ « " …) no cuentan; «¡Chas!» queda en la C, «¿Qué pasa?» en la Q.
 

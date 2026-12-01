@@ -1841,15 +1841,15 @@ window.GR = (() => {
     const len = Math.floor((m1 ? 144000 : 72000) * br / sr) + ((u[i + 2] >> 1) & 1);
     return { m1, br, sr, len, mono: (u[i + 3] >> 6) === 3 };
   }
-  const get = (url, a, b) => fetch(url, { headers: { Range: `bytes=${a}-${b}` }, credentials: 'same-origin' })
+  const get = (url, a, b, sig) => fetch(url, { headers: { Range: `bytes=${a}-${b}` }, credentials: 'same-origin', signal: sig })
     .then(r => { if (!r.ok) throw new Error(r.status); return r.arrayBuffer().then(x => ({ full: r.status === 200, u: new Uint8Array(x) })); });
-  async function clipBytes(url, st) {
-    let h = await get(url, 0, 8191);
+  async function clipBytes(url, st, sig) {
+    let h = await get(url, 0, 8191, sig);
     if (h.full) return { whole: h.u };
     let u = h.u, base = 0, i = 0;
     if (u[0] === 0x49 && u[1] === 0x44 && u[2] === 0x33) {       // etiqueta ID3 (a veces con la carátula dentro)
       i = 10 + ((u[6] & 127) << 21 | (u[7] & 127) << 14 | (u[8] & 127) << 7 | (u[9] & 127)) + (u[5] & 0x10 ? 10 : 0);
-      if (i + 4096 > u.length) { base = i; u = (await get(url, i, i + 8191)).u; i = 0; }
+      if (i + 4096 > u.length) { base = i; u = (await get(url, i, i + 8191, sig)).u; i = 0; }
     }
     let f = null;
     for (; i < u.length - 4; i++) if ((f = frameAt(u, i)) && frameAt(u, i + f.len)) break; else f = null;
@@ -1865,7 +1865,7 @@ window.GR = (() => {
       const bytes = rd(i + 46), frames = rd(i + 50), dur = frames * (f.m1 ? 1152 : 576) / f.sr;
       if (dur > 0 && bytes > 0) bps = bytes * 8 / dur;
     }
-    const a = Math.floor(start + st * bps / 8), r = await get(url, a, a + Math.ceil((CLIP + 1) * bps / 8));
+    const a = Math.floor(start + st * bps / 8), r = await get(url, a, a + Math.ceil((CLIP + 1) * bps / 8), sig);
     if (r.full) return { whole: r.u };
     const c = r.u; let j = 0;                                     // cortar hasta el primer frame bueno
     for (; j < Math.min(c.length - 4, 20000); j++) { const g2 = frameAt(c, j); if (g2 && g2.sr === f.sr && frameAt(c, j + g2.len)) break; }
@@ -1886,14 +1886,17 @@ window.GR = (() => {
     if (!S || !S.id || !S.song || !S.song.audioUrl) return null;
     let e = pcache.get(S.id);
     if (!e) {
-      const st = previewStart(S);
-      e = { st, p: clipBytes(S.song.audioUrl, st) };
+      const st = previewStart(S), ac = new AbortController();
+      e = { st, ac, p: clipBytes(S.song.audioUrl, st, ac.signal) };
       e.p.catch(() => {});
       pcache.set(S.id, e);
     }
     return e;
   }
-  function trimPreviews(keep) { for (const id of pcache.keys()) if (!keep.has(id)) pcache.delete(id); }
+  // Suelta las canciones que ya no están cerca y cancela su descarga (si no, en la cola del LG se quedan delante de la que suena)
+  function trimPreviews(keep) {
+    for (const [id, e] of pcache) if (!keep.has(id)) { try { e.ac && e.ac.abort(); } catch {} pcache.delete(id); }
+  }
   // prev = avance sonando: { id, g: nodo de ganancia, src }
   function playClip(P, buf) {
     if (prev !== P) return;
@@ -1928,14 +1931,16 @@ window.GR = (() => {
     const S = list[idx];
     if (!S || prevFor === S.id) return;
     prevFor = S.id;
+    // Al pasar canciones deprisa no se descarga nada: solo se cuenta la que queda enfocada tras un instante
     const keep = new Set();
-    for (let d = -2; d <= 2; d++) { const N = list[idx + d]; if (N && prepPreview(N)) keep.add(N.id); }
+    for (let d = -2; d <= 2; d++) { const N = list[idx + d]; if (N) keep.add(N.id); }
     trimPreviews(keep);
     clearTimeout(prevTimer);
-    // Un instante de espera por si se pasan canciones muy rápido; luego fundido cruzado
     prevTimer = setTimeout(() => {
       const e = prepPreview(S), ctx = ensureCtx();
       if (!e || !ctx) return;
+      // Los vecinos se precargan ya con la canción enfocada en marcha (en cola, después de ella)
+      for (const d of [1, -1, 2, -2]) { const N = list[idx + d]; if (N && N.id !== S.id) prepPreview(N); }
       const old = prev;
       const P = { id: S.id, g: ctx.createGain(), src: null };
       P.g.gain.value = 0; P.g.connect(ctx.destination);
