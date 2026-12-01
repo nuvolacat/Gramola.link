@@ -852,6 +852,28 @@ module.exports = function admin(ctx) {
     ev('songs', `Canción retirada: «${id}»`);
     json(res, 200, { ok: true });
   });
+  // Retirar varias canciones de golpe (desde la selección de la lista). Cada una va a Retiradas como la individual.
+  on('POST', '/songs/bulk-retire', async (req, res) => {
+    const b = await body(req);
+    const ids = [...new Set((Array.isArray(b.ids) ? b.ids : []).map(String))];
+    if (!ids.length) throw httpErr(400, 'No hay canciones seleccionadas');
+    const nv = ctx.novedades(), hechas = [], fallos = [];
+    fs.mkdirSync(RETIRED_DIR, { recursive: true });
+    for (const id of ids) {
+      try {
+        const dir = songDir(id);
+        const sid = safeName(id);
+        let dest = path.join(RETIRED_DIR, sid);
+        if (fs.existsSync(dest)) dest += ' (' + Date.now() + ')';
+        fs.renameSync(dir, dest);
+        if (nv[sid]) delete nv[sid];
+        hechas.push(id);
+      } catch (e) { fallos.push({ id, error: e.message }); }
+    }
+    if (hechas.length) { ctx.saveNovedades(); ctx.songsChanged(); }
+    ev('songs', `Retiradas ${hechas.length} ${hechas.length === 1 ? 'canción' : 'canciones'}${hechas.length <= 5 ? ' (' + hechas.join(', ') + ')' : ''}${fallos.length ? ', fallos: ' + fallos.length : ''}`);
+    json(res, 200, { ok: fallos.length === 0, retiradas: hechas.length, fallos });
+  });
   on('GET', '/retired', (req, res) => {
     let l = [];
     try { l = fs.readdirSync(RETIRED_DIR, { withFileTypes: true }).filter(d => d.isDirectory()).map(d => { const dir = path.join(RETIRED_DIR, d.name); const h = headerOf(dir); return { id: d.name, title: h.TITLE || d.name, artist: h.ARTIST || '', size: dirSize(dir), at: fs.statSync(dir).mtimeMs }; }); } catch {}

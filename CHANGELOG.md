@@ -2,6 +2,9 @@
 
 Versiones con el esquema `1.AA.MMDD.HHMM` (fecha y hora del despliegue).
 
+## 1.26.1202.0014
+- Admin, canciones: se pueden **seleccionar varias y retirarlas de golpe** («Retirar» en la barra de selección; van a Retiradas y se restauran igual que antes). Endpoint `POST /api/admin/songs/bulk-retire`.
+
 ## 1.26.1129.1338
 - Documentación al día: README con capturas reales nuevas (tele y micro), la web de presentación y sus direcciones (privacidad, soporte y aviso legal, publicadas aparte), el micro como app web y todo lo que hace (resultado y compartir, historial y logros, calentar la voz, afinador y rango, animar y votar, ajustes), el público y la calibración automática. PROTOCOLO: el móvil ya no manda `input` y las 12 reacciones. ARQUITECTURA e INSTALACION: web, capturas, `/legal/` y `deploy/privado/`.
 - Web, preguntas: el micro sin la app de la tienda funciona como app web que se instala desde el navegador (antes decía «en el navegador», sin más).

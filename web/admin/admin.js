@@ -317,7 +317,7 @@
       <div class="tools"><input class="inp" id="c-q" placeholder="Buscar título, artista, año, carpeta…" value="${esc(sState.q)}">
         <div class="chips" id="c-f">${Object.entries(FILTERS).map(([k, t]) => `<button class="chip ${sState.f === k ? 'on' : ''}" data-f="${k}">${t}</button>`).join('')}</div>
         <span class="grow"></span><button class="btn ${sState.f === 'novedades' ? 'dark' : ''}" id="c-nov">★ Novedades <b id="c-nn"></b></button><button class="btn" id="c-ret">Retiradas</button><button class="btn" id="c-new">Subir UltraStar</button><button class="btn red" id="c-crear">✨ Crear canción</button></div>
-      <div class="selbar" id="c-sel" hidden><b id="c-seln"></b><button class="btn sm red" data-nv="1">★ Marcar como Novedades</button><button class="btn sm" data-nv="0">Quitar de Novedades</button><button class="link small" data-nv="x">Deseleccionar</button></div>
+      <div class="selbar" id="c-sel" hidden><b id="c-seln"></b><button class="btn sm red" data-nv="1">★ Marcar como Novedades</button><button class="btn sm" data-nv="0">Quitar de Novedades</button><button class="btn sm danger" data-nv="ret">Retirar</button><button class="link small" data-nv="x">Deseleccionar</button></div>
       <div class="pager" id="c-pg1"></div><div id="c-list"></div><div class="pager" id="c-pg2"></div>`;
     $('c-q').oninput = () => { sState.q = $('c-q').value; sState.page = 1; draw(); };
     $('c-f').onclick = e => { const b = e.target.closest('[data-f]'); if (!b) return; sState.f = b.dataset.f; sState.page = 1; $('c-nov').classList.toggle('dark', sState.f === 'novedades'); $('c-f').querySelectorAll('.chip').forEach(x => x.classList.toggle('on', x === b)); draw(); };
@@ -331,6 +331,17 @@
     $('c-sel').onclick = async e => {
       const b = e.target.closest('[data-nv]'); if (!b) return;
       if (b.dataset.nv === 'x') { picked.clear(); return draw(); }
+      if (b.dataset.nv === 'ret') {
+        const n = picked.size;
+        if (!await ask(`¿Retirar ${n} ${n === 1 ? 'canción' : 'canciones'}?`, 'Dejan de salir en el juego. Quedan en «Retiradas» y se pueden restaurar.', 'Retirar')) return;
+        try {
+          const r = await api('/songs/bulk-retire', { method: 'POST', json: { ids: [...picked] } });
+          toast(`${r.retiradas} ${r.retiradas === 1 ? 'retirada' : 'retiradas'}${r.fallos.length ? ' · ' + r.fallos.length + ' con error' : ''}`);
+          picked.clear();
+          songs = await api('/songs'); draw();
+        } catch (err) { fail(err); }
+        return;
+      }
       try {
         const on = b.dataset.nv === '1';
         await api('/novedades', { method: 'POST', json: { ids: [...picked], on } });
