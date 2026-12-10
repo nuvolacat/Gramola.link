@@ -2,6 +2,9 @@
 
 Versiones con el esquema `1.AA.MMDD.HHMM` (fecha y hora del despliegue).
 
+## 1.26.1210.1424
+- Tele, canciones con pistas separadas: la música (karaoke.mp3) y la voz original (guia.mp3) suenan ahora las dos por Web Audio, descodificadas y arrancadas en el mismo instante del mismo reloj, y la letra se calcula con ese reloj. En la LG el reproductor de la tele añadía un retraso propio a la música, que iba desfasada respecto a la voz y a la letra. La pista se descarga durante la cuenta atrás. Si el contexto de audio no está activo, se reproduce como antes.
+
 ## 1.26.1210.1233
 - Tele, Ajustes: nueva opción **«Jukebox y Pásalo»**, con *Al azar* (como hasta ahora, por defecto) o *Elegir canción*. Con *Elegir canción*, el Jukebox abre la lista, canta la elegida sin pasar por «Preparar» y al acabar vuelve a la lista; en Pásalo, cada turno abre la lista y sale con la canción elegida (atrás vuelve a Pásalo). Idea del PR #4 de Fabbbrrr.
 - Ajustes: el contador de filas ya no pone «010» con diez opciones.

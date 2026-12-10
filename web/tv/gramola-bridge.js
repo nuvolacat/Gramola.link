@@ -1086,7 +1086,9 @@ window.GR = (() => {
   // ------------------------------------------------------------------ audio de la canción y reloj
   function startAudio(chart, S) {
     stopAudio();
-    const a = new Audio(S.song.pistas ? S.song.pistas.karaoke : S.song.audioUrl);
+    // Con pistas, todo por Web Audio (ver reproductorPistas); si el contexto de audio aún no está activo, como siempre
+    const ctx = S.song.pistas ? ensureCtx() : null;
+    const a = ctx && ctx.state === 'running' ? reproductorPistas(S.song.pistas, ctx) : new Audio(S.song.pistas ? S.song.pistas.karaoke : S.song.audioUrl);
     a._pistas = S.song.pistas || null;
     a.preload = 'auto';
     a.volume = vol('music');
@@ -1153,7 +1155,7 @@ window.GR = (() => {
   // Con la voz a 0 no se descarga nada.
   const GUIA = { DRIFT: 0.06, FADE: 0.04, CALMA: 1.5 };
   let guia = null;                 // { a, gain, src, sg, off, t0, calma }
-  const guiaCache = { url: null, buf: null, prom: null };
+  const guiaCache = { url: null, buf: null, prom: null }, pistasCache = { url: null, buf: null, prom: null };
   G.guiaEstado = () => ({ cargada: !!guiaCache.buf, sonando: !!(guia && guia.src), recolocada: G.stats.guia || 0 });   // (para depurar)
   G.vozNivel = c => { const v = c && c.state.settings ? Number(c.state.settings.voz) : 0; return Number.isFinite(v) ? Math.max(0, Math.min(10, Math.round(v))) : 0; };
   G.conPistas = c => { const S = c && SONGS[c.state.songSel]; return !!(S && S.song && S.song.pistas); };
@@ -1169,21 +1171,88 @@ window.GR = (() => {
     try { guia.gain && guia.gain.disconnect(); } catch {}
     guia = null;
   }
-  function guiaBuffer(url, ctx) {
-    if (guiaCache.url !== url) Object.assign(guiaCache, { url, buf: null, prom: null });   // solo se guarda la de la canción actual
-    if (guiaCache.buf) return guiaCache.buf;
-    if (!guiaCache.prom) {
-      guiaCache.prom = fetch(url).then(r => { if (!r.ok) throw new Error(r.status); return r.arrayBuffer(); })
+  // Descarga y descodifica una pista; solo se guarda la de la canción actual. Devuelve el búfer si ya está.
+  function cargaBuffer(cache, url, ctx) {
+    if (cache.url !== url) Object.assign(cache, { url, buf: null, prom: null });
+    if (cache.buf) return cache.buf;
+    if (!cache.prom) {
+      cache.prom = fetch(url).then(r => { if (!r.ok) throw new Error(r.status); return r.arrayBuffer(); })
         .then(b => new Promise((ok, ko) => ctx.decodeAudioData(b, ok, ko)))
-        .then(b => { if (guiaCache.url === url) guiaCache.buf = b; })
-        .catch(e => { console.warn('[voz original] no se pudo cargar:', e && e.message); });
+        .then(b => { if (cache.url === url) cache.buf = b; return b; })
+        .catch(e => { console.warn('[pistas] no se pudo cargar:', url.split('?')[0], e && e.message); return null; });
     }
     return null;
+  }
+  const guiaBuffer = (url, ctx) => cargaBuffer(guiaCache, url, ctx);
+  G.precargaPistas = c => {   // durante la cuenta atrás: así la canción arranca sin esperar a la descarga
+    const S = SONGS[c.state.songSel], p = S && S.song && S.song.pistas;
+    if (!p) return;
+    const ctx = ensureCtx(); if (!ctx) return;
+    cargaBuffer(pistasCache, p.karaoke, ctx);
+    if (G.vozNivel(c)) guiaBuffer(p.guia, ctx);
+  };
+  // En la LG, el reproductor de la tele (<audio>) saca el sonido con un retraso propio que su currentTime no cuenta,
+  // distinto del de Web Audio: la música iba por detrás de la voz guía y de la letra. Por eso, una canción con pistas
+  // suena ENTERA por Web Audio: karaoke.mp3 y guia.mp3 descodificadas y arrancadas en el mismo instante del mismo
+  // reloj (ctx.currentTime), así que no pueden separarse, y la letra se calcula con ese mismo reloj.
+  // Imita lo que el resto del código usa de un <audio>: currentTime, paused, play/pause, volume, duration, readyState
+  // y los eventos loadedmetadata / ended / error.
+  function reproductorPistas(p, ctx) {
+    const dry = ctx.createGain(), mus = ctx.createGain(), voz = ctx.createGain();
+    mus.connect(dry); voz.connect(dry); dry.connect(ctx.destination); voz.gain.value = 0;
+    const ev = {}, fire = t => (ev[t] || []).forEach(fn => { try { fn(); } catch (e) { console.error(e); } });
+    const fuente = (buf, dest, t, off) => {
+      if (!buf || off >= buf.duration) return null;
+      const n = ctx.createBufferSource(); n.buffer = buf; n.connect(dest); n.start(t, Math.max(0, off)); return n;
+    };
+    const parar = () => {
+      const f = R._srcs; if (!f) return; R._srcs = null;
+      for (const n of [f.k, f.g]) if (n) { n.onended = null; try { n.stop(); } catch {} try { n.disconnect(); } catch {} }
+    };
+    const arrancar = () => {
+      const t = ctx.currentTime + 0.03, k = fuente(R._buf, mus, t, R._off);
+      R._t0 = t;
+      if (!k) { R.paused = true; fire('ended'); return; }
+      k.onended = () => { if (R._srcs && R._srcs.k === k) { R._off = R.duration; parar(); R.paused = true; fire('ended'); } };
+      R._srcs = { k, g: fuente(R._gbuf, voz, t, R._off) };
+    };
+    const R = {
+      _wa: true, _g: { ctx, dry }, _voz: voz, _buf: null, _gbuf: null, _srcs: null, _off: 0, _t0: 0, _muerto: false,
+      paused: true, readyState: 0, duration: NaN, preload: 'auto',
+      get volume() { return mus.gain.value; }, set volume(v) { mus.gain.value = v; },
+      get currentTime() { return R._srcs ? Math.min(R.duration, R._off + Math.max(0, ctx.currentTime - R._t0)) : R._off; },
+      set currentTime(v) { const iba = !!R._srcs; if (iba) parar(); R._off = Math.max(0, +v || 0); if (iba) arrancar(); },
+      addEventListener(t, fn) { (ev[t] = ev[t] || []).push(fn); },
+      play() { R.paused = false; if (R._buf && !R._srcs) arrancar(); return Promise.resolve(); },
+      pause() { if (R._srcs) { R._off = R.currentTime; parar(); } R.paused = true; },
+      removeAttribute() {},
+      load() { parar(); R._muerto = true; R._buf = R._gbuf = null; try { dry.disconnect(); } catch {} },
+      _conVoz(buf) {   // la voz llega cuando la música ya suena: entra en su sitio exacto del mismo reloj
+        if (R._gbuf || R._muerto) return;
+        R._gbuf = buf;
+        if (R._srcs && !R._srcs.g) { const t = ctx.currentTime + 0.03; R._srcs.g = fuente(buf, voz, t, R._off + (t - R._t0)); }
+      },
+    };
+    cargaBuffer(pistasCache, p.karaoke, ctx);
+    pistasCache.prom.then(buf => {
+      if (R._muerto) return;
+      if (!buf) { fire('error'); return; }
+      R._buf = buf; R.duration = buf.duration; R.readyState = 4;
+      fire('loadedmetadata');
+      if (!R.paused && !R._srcs) arrancar();
+    });
+    return R;
   }
   function syncGuia(c) {
     const a = G.audio, s = c.state;
     if (guia && guia.a !== a) guiaSoltar();
-    const nivel = G.vozNivel(c), g = a && a._pistas && a._g;
+    const nivel = G.vozNivel(c);
+    if (a && a._wa) {   // todo por Web Audio: solo hay que darle la voz y su volumen
+      a._voz.gain.value = (nivel / 10) * vol('music');
+      if (nivel && !a._gbuf) { const b = guiaBuffer(a._pistas.guia, a._g.ctx); if (b) a._conVoz(b); }
+      return;
+    }
+    const g = a && a._pistas && a._g;
     if (!g || !nivel) { guiaCortar(); return; }
     const buf = guiaBuffer(a._pistas.guia, g.ctx);
     if (!buf) return;
@@ -1244,6 +1313,7 @@ window.GR = (() => {
   function audioNowRaw() {
     const a = G.audio;
     if (!a) return 0;
+    if (a._wa) { G.clock.playing = !a.paused; return a.currentTime; }   // reloj de Web Audio: exacto, sin suavizar
     const at = a.currentTime, p = performance.now() / 1000, ck = G.clock;
     if (a.paused) { ck.playing = false; return at; }
     // Algunas teles actualizan currentTime a saltos (cada ~250 ms): no corregir de golpe salvo desvío grande,
@@ -2094,6 +2164,7 @@ window.GR = (() => {
     if (G.cam.el) G.cam.el.style.display = s.screen === 'sing' && G.cam.active && c.variant() === 'C' ? 'block' : 'none';
     if (s.screen === 'sing') syncVideo(c);
     syncGuia(c);
+    if (c.state.screen === 'count') G.precargaPistas(c);
     if (s.screen === 'sing') singBg(c, s);
     welcomeCovers(c, s);
     if (G.room && s.room !== G.room) c.setState({ room: G.room });
