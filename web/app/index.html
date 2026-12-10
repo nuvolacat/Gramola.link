@@ -21,7 +21,7 @@
 <meta name="twitter:image" content="%%ORIGEN%%/privado/og-tele.png?v=1">
 <style>html,body{margin:0;background:#0e0f0f;overflow:hidden;cursor:none}</style>
 <script src="/vendor/qrcode.js"></script>
-<script src="/tv/gramola-bridge.js?v=1.26.1202.0026"></script>
+<script src="/tv/gramola-bridge.js?v=1.26.1210.1231"></script>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <script src="./support.js"></script>
@@ -73,7 +73,7 @@ a{color:var(--color-accent-700)}a:hover{color:var(--color-accent-600)}
   <div style="display:grid;grid-template-columns:1fr auto 1fr;align-items:center;border-top:2px solid var(--color-text);padding-top:20px;font-size:28px;font-weight:600">
     <img src="assets/nuvola/nuvola-tinta.png" alt="nuvola" style="display:block;height:44px;width:auto;position:relative;top:-7px">
     
-    <span style="color:var(--color-neutral-700);font-size:22px;font-weight:500;justify-self:center">1.26.1202.0026</span><span onClick="{{ onCredits }}" style="justify-self:end;display:flex;align-items:center;gap:12px;font-size:24px;font-weight:600;color:var(--color-neutral-700)"><span style="width:40px;height:40px;border-radius:50%;border:2px solid var(--color-text);display:flex;align-items:center;justify-content:center;font-size:18px;font-weight:800;color:var(--color-text)">{{ gk.y }}</span>Créditos</span>
+    <span style="color:var(--color-neutral-700);font-size:22px;font-weight:500;justify-self:center">1.26.1210.1231</span><span onClick="{{ onCredits }}" style="justify-self:end;display:flex;align-items:center;gap:12px;font-size:24px;font-weight:600;color:var(--color-neutral-700)"><span style="width:40px;height:40px;border-radius:50%;border:2px solid var(--color-text);display:flex;align-items:center;justify-content:center;font-size:18px;font-weight:800;color:var(--color-text)">{{ gk.y }}</span>Créditos</span>
   </div>
 </div>
 </sc-if>
@@ -653,7 +653,7 @@ const PREVIEWS={'1 jugador':{rows:[[1,8940,93,'3/4',14]],record:true},'4 jugador
 const TR={Seco:{out:0,in:0},Fundido:{out:180,in:360},Deslizar:{out:200,in:380},Zoom:{out:200,in:420},Cortina:{out:320,in:420},Barras:{out:420,in:460},Apagón:{out:450,in:650},Iris:{out:520,in:520},Barrido:{out:420,in:420},Suave:{out:650,in:1000}};
 const ERRS=new Proxy(ERRS_D,{get:(o,k)=>Array.isArray(o[k])?o[k].map(t=>GR.errText(k,t)):o[k]});
 class Component extends DCLogic {
-  state={ord:0,lng:0,dec:0,gen:0,duoOnly:false,query:'',search:{open:false,f:0},pauseAudio:false,paF:0,justJ:null,tr:'idle',trDir:1,trM:'Zoom',screen:this.props.startScreen==='Sala'?'lobby':'splash',splashIn:false,splashRed:false,bootK:0,room:GR.room||'····',err:null,errBusy:false,party:null,recTab:0,setF:0,jq:[],settings:GR.loadSettings({diff:1,delay:110,music:8,fx:6,trail:1,lyr:0,lang:0}),calib:{phase:'idle',beat:-1,ms:110,manual:110,f:0,marks:[]},scale:this.calcScale(),count:0,menuF:0,zone:'grid',filterF:1,filter:0,songF:0,songSel:0,countN:3,tip:TIPS[0],paused:false,pauseF:0,scores:[0],toasts:[],variant:null,mode:'sing',teamScores:[0,0],setup:[],setupF:0,singers:[],results:null,resT:0,resF:0};
+  state={ord:0,lng:0,dec:0,gen:0,duoOnly:false,query:'',search:{open:false,f:0},pauseAudio:false,paF:0,justJ:null,tr:'idle',trDir:1,trM:'Zoom',screen:this.props.startScreen==='Sala'?'lobby':'splash',splashIn:false,splashRed:false,bootK:0,room:GR.room||'····',err:null,errBusy:false,party:null,recTab:0,setF:0,jq:[],settings:GR.loadSettings({diff:1,delay:110,music:8,fx:6,trail:1,lyr:0,lang:0,voz:0}),calib:{phase:'idle',beat:-1,ms:110,manual:110,f:0,marks:[]},scale:this.calcScale(),count:0,menuF:0,zone:'grid',filterF:1,filter:0,songF:0,songSel:0,countN:3,tip:TIPS[0],paused:false,pauseF:0,scores:[0],toasts:[],variant:null,mode:'sing',teamScores:[0,0],setup:[],setupF:0,singers:[],results:null,resT:0,resF:0};
   calcScale(){const w=window.innerWidth,h=window.innerHeight;return w&&h?Math.min(w/1920,h/1080):1;}
   componentDidMount(){
     this.onResize=()=>this.setState({scale:this.calcScale()});window.addEventListener('resize',this.onResize);this.onResize();
@@ -771,7 +771,7 @@ class Component extends DCLogic {
   showResults(rows,record,songSel,head){this.resStart=this.T||performance.now()/1000;
     if(record)this.conf=Array.from({length:140},()=>({x:Math.random()*1920,y:-Math.random()*1080,vy:180+Math.random()*260,vx:-40+Math.random()*80,r:Math.random()*6,vr:-4+Math.random()*8,w:10+Math.random()*14,h:6+Math.random()*8,c:[C.red,C.ink,C.gold,'#fff'][Math.floor(Math.random()*4)]}));else this.conf=[];
     this.setState({screen:'results',results:{rows,record,head},songSel,resT:0,resF:0,paused:false});}
-  pauseAct(i){if(i===0)this.setState({paused:false});else if(i===1)this.startSing();else if(i===2)this.setState({pauseAudio:true,paF:0});else{this.chart=null;const m=this.state.mode;if(m==='party')this.go('party',{paused:false});else if(m==='jukebox')this.go('menu',{paused:false});else this.go('songs',{paused:false});}}
+  pauseAct(i){if(i===1)return;if(i>1)i--;if(i===0)this.setState({paused:false});else if(i===1)this.startSing();else if(i===2)this.setState({pauseAudio:true,paF:0});else{this.chart=null;const m=this.state.mode;if(m==='party')this.go('party',{paused:false});else if(m==='jukebox')this.go('menu',{paused:false});else this.go('songs',{paused:false});}}
   resAct(i){this.conf=[];if(GR.megaRes(this,i))return;if(i===0)this.go('songs',{zone:'grid'});else if(i===1){if(!this.state.singers.length)this.setState({singers:this.singersFromSetup().length?this.singersFromSetup():[{name:'Oriol',color:PLAYERS[1][1],shape:PLAYERS[1][2],tol:1}]},()=>this.startSing());else this.startSing();}else this.go('menu');}
   menuAct(i){if(i===2){GR.megaOpen(this);return;}if(i<=2){const mode=['sing','duel','duo'][i];this.go('songs',{zone:'grid',mode,songF:0,duoOnly:mode==='duo'});}else if(i===3)this.partyNew();else if(i===4)this.setState({mode:'jukebox',songSel:GR.randSong(),singers:[],jq:GR.jq()},()=>this.startSing());else if(i===5)this.go('records',{recTab:0});else this.go('settings',{setF:0});}
   jukeNext(){const q=this.state.jq;this.setState({songSel:q[0],jq:[...q.slice(1),this.state.songSel]},()=>this.startSing());}
@@ -840,7 +840,7 @@ class Component extends DCLogic {
     else if(s.screen==='count'){if(a==='back'){(clearTimeout(this.cWait),clearInterval(this.cTimer));this.go(s.mode==='party'?'party':'setup');}}
     else if(s.screen==='results'){if(a==='l')this.setState({resF:Math.max(0,s.resF-1)});else if(a==='r')this.setState({resF:Math.min(2,s.resF+1)});else if(a==='ok')this.resAct(s.resF);}
     else if(s.screen==='sing'){
-      if(s.paused){if(a==='u')this.setState({pauseF:Math.max(0,s.pauseF-1)});else if(a==='d')this.setState({pauseF:Math.min(3,s.pauseF+1)});else if(a==='ok')this.pauseAct(s.pauseF);else if(a==='back'||a==='menu')this.setState({paused:false});}
+      if(s.paused){if(a==='u')this.setState({pauseF:Math.max(0,s.pauseF-1)});else if(a==='d')this.setState({pauseF:Math.min(4,s.pauseF+1)});else if((a==='l'||a==='r')&&s.pauseF===1)GR.vozPaso(this,a==='r'?1:-1);else if(a==='ok')this.pauseAct(s.pauseF);else if(a==='back'||a==='menu')this.setState({paused:false});}
       else{if(a==='back'||a==='menu')this.setState({paused:true,pauseF:0});else if(a==='v')this.toggleVariant();}}
   }
   onStartFn=()=>{if(!this.state.count){this.toast('Espera a que se una alguien');return;}this.go('menu',{menuF:0});};
@@ -1139,7 +1139,7 @@ class Component extends DCLogic {
       vt:vidC?{b:186,c:C.ink}:s.mode==='jukebox'?{b:-300,c:C.bg}:s.mode==='duo'?{b:52,c:A?C.ink:C.bg}:{b:84,c:C.bg},
       setupColLabel:s.mode==='sing'?'Canta':s.mode==='duel'?'Equipo':'Parte',setupOkLabel:s.mode==='sing'?'Activar':'Cambiar',countKicker:s.mode==='party'&&s.party?'Reto · '+CHALL[s.party.ch][0]:(MODE_KICK[s.mode]||'Prepárate'),
       singLabel:s.mode==='jukebox'?'TV-15 Jukebox':s.mode==='party'?'TV-14 Pásalo · Ronda':s.mode==='duo'?'TV-09 Canto en Dúo':s.mode==='duel'?'TV-10 Canto en Duelo':K===1?'TV-07 Canto 1 jugador':'TV-08 Canto '+K+' jugadores',
-      pauseItems:opt(['Seguir','Reiniciar canción','Ajustes de audio','Salir'],s.pauseF,i=>this.pauseAct(i)),
+      pauseItems:GR.pausaItems(this,opt(['Seguir','Voz original','Reiniciar canción','Ajustes de audio','Salir'],s.pauseF,i=>this.pauseAct(i))),
       resItems:opt(['Otra canción','Repetir','Menú'],s.resF,i=>this.resAct(i),true),
       toastEl:E(React.Fragment,null,s.toasts.map(t=>E('div',{key:t.id,style:{display:'flex',background:C.ink,color:C.bg,fontSize:32,fontWeight:600,animation:'mbToast 3s ease-out forwards'}},E('div',{style:{width:10,background:C.red}}),E('div',{style:{padding:'16px 32px'}},t.text))))};
   }

@@ -62,6 +62,13 @@ E                   fin
 5. **Subir** — `tools/subir-canciones.sh DESTINO` (rsync a `web/songs/` del servidor). Las portadas llevan la fecha del fichero en su
    dirección, así que un cambio de portada se ve enseguida en la tele.
 
+6. **Pistas separadas** (opcional) — `tools/separar-pistas.sh`, en un Mac con Apple Silicon: con Mel-RoFormer Karaoke deja en la
+   carpeta de cada canción `karaoke.mp3` (música y coros sin la voz principal, estéreo a 128 kbps) y `guia.mp3` (la voz principal
+   sola, mono a 96 kbps), y los sube al servidor. Unos 3 min por canción; se puede cortar y volver a lanzar. No se hace en el
+   servidor: sin tarjeta gráfica tarda más de 10 min por canción y lo satura. Con las dos pistas, `/api/songs` publica
+   `pistas: { karaoke, guia }`, la tele canta sobre `karaoke.mp3` y la pausa permite subir la voz original (`guia.mp3`, que suena
+   por Web Audio sincronizada con la canción, porque la tele LG solo reproduce un medio a la vez).
+
 ## En la tele
 
 - Los **títulos** se muestran sin lo que va entre paréntesis o corchetes y con mayúscula al principio de cada palabra

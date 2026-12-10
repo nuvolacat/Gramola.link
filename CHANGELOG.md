@@ -2,6 +2,11 @@
 
 Versiones con el esquema `1.AA.MMDD.HHMM` (fecha y hora del despliegue).
 
+## 1.26.1210.1231
+- Tele, **voz original**: las canciones con pistas separadas (`karaoke.mp3` + `guia.mp3`) suenan en versión karaoke, con la música y los coros pero sin la voz principal. En la pausa, nueva fila **«Voz original»** debajo de «Seguir»: con ← → se sube o baja la voz del cantante de 0 a 10 (0 = karaoke, 10 = como el disco); se guarda con los demás ajustes. La voz suena por Web Audio, descodificada solo cuando está por encima de 0, y se mantiene sincronizada con la canción (se recoloca si se desvía más de 60 ms). Las canciones sin pistas muestran «No disponible» y suenan como siempre. `/api/songs` publica `pistas: { karaoke, guia }`.
+- `tools/separar-pistas.sh`: separa las canciones con Mel-RoFormer Karaoke en un Mac con Apple Silicon y sube las dos pistas a su carpeta. Idea de partida: el PR #3 de Fabbbrrr (quitar la voz de la canción).
+- Repositorio: `.gitattributes` para que los ficheros de `web/vendor/` no cambien al clonar en Windows (PR #1 de Fabbbrrr).
+
 ## 1.26.1202.0026
 - Tele, avances: al pasar muchas canciones de golpe ya no se queda sin sonido. Solo se descarga la canción en la que se para (tras un instante), las que se dejan atrás se cancelan y los vecinos se precargan después.
 

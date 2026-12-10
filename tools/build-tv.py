@@ -54,7 +54,14 @@ sub("{'60':1960,'80':1980,'90':1990,'00':2000,'10':2010}[DECS[s.dec]]", "GR.deca
 sub("room:'MOKA'", "room:GR.room||'····'", name='sala')
 sub("count:this.props.lobbyPlayers??4", "count:0", name='count')
 sub("settings:{diff:1,delay:110,music:8,fx:6,trail:this.props.showTrail===false?0:1,lyr:0,lang:0}",
-    "settings:GR.loadSettings({diff:1,delay:110,music:8,fx:6,trail:1,lyr:0,lang:0})", name='ajustes')
+    "settings:GR.loadSettings({diff:1,delay:110,music:8,fx:6,trail:1,lyr:0,lang:0,voz:0})", name='ajustes')
+
+# --- pausa: «Voz original» debajo de «Seguir» (pistas separadas: karaoke.mp3 + guia.mp3), se sube y baja con ← →
+sub("pauseItems:opt(['Seguir','Reiniciar canción','Ajustes de audio','Salir'],s.pauseF,i=>this.pauseAct(i)),",
+    "pauseItems:GR.pausaItems(this,opt(['Seguir','Voz original','Reiniciar canción','Ajustes de audio','Salir'],s.pauseF,i=>this.pauseAct(i))),", name='pausa: fila voz original')
+sub("pauseAct(i){if(i===0)", "pauseAct(i){if(i===1)return;if(i>1)i--;if(i===0)", name='pausa: acciones tras la voz')
+sub("else if(a==='d')this.setState({pauseF:Math.min(3,s.pauseF+1)});else if(a==='ok')this.pauseAct(s.pauseF);",
+    "else if(a==='d')this.setState({pauseF:Math.min(4,s.pauseF+1)});else if((a==='l'||a==='r')&&s.pauseF===1)GR.vozPaso(this,a==='r'?1:-1);else if(a==='ok')this.pauseAct(s.pauseF);", name='pausa: ← → voz')
 sub("jq:[1,2,3,4],settings", "jq:[],settings", name='cola jukebox')
 sub("componentDidUpdate(prev,ps){if(ps&&ps.screen!==this.state.screen&&!this.trVia&&this.state.tr!=='pre')this.enter();if(prev.lobbyPlayers!==this.props.lobbyPlayers&&this.props.lobbyPlayers!=null)this.setState({count:this.props.lobbyPlayers});",
     "componentDidUpdate(prev,ps){if(ps&&ps.screen!==this.state.screen&&!this.trVia&&this.state.tr!=='pre')this.enter();", name='lobbyPlayers')

@@ -35,7 +35,7 @@ window.GR = (() => {
   // ------------------------------------------------------------------ ajustes guardados
   // Ajustes guardados: cada valor dentro de su rango (un localStorage tocado a mano no deja la pantalla en blanco)
   G.loadSettings = def => {
-    const s = { ...def, ...LS.get('gramola-ajustes', {}) }, R = { diff: [0, 2], delay: [0, 400], music: [0, 10], fx: [0, 10], trail: [0, 1], lyr: [0, 1], lang: [0, 1] };
+    const s = { ...def, ...LS.get('gramola-ajustes', {}) }, R = { diff: [0, 2], delay: [0, 400], music: [0, 10], fx: [0, 10], trail: [0, 1], lyr: [0, 1], lang: [0, 1], voz: [0, 10] };
     for (const k in R) { const v = Number(s[k]); s[k] = Number.isFinite(v) ? Math.max(R[k][0], Math.min(R[k][1], Math.round(v))) : def[k]; }
     return s;
   };
@@ -310,6 +310,8 @@ window.GR = (() => {
         const base = txt.slice(0, txt.lastIndexOf('/') + 1);
         song.audioUrl = song.audio ? withK(base + encodeURIComponent(song.audio)) : null;
         song.videoUrl = song.video ? base + encodeURIComponent(song.video) : null;
+        // Pistas separadas: karaoke.mp3 (música y coros) y guia.mp3 (voz principal), si la canción las tiene
+        song.pistas = e.pistas ? { karaoke: withK('/' + e.pistas.karaoke.replace(/^\//, '')), guia: withK('/' + e.pistas.guia.replace(/^\//, '')) } : null;
         if (song.audioUrl) out[i] = { e, song };
       } catch {}
       G.loaded++;
@@ -1084,7 +1086,8 @@ window.GR = (() => {
   // ------------------------------------------------------------------ audio de la canción y reloj
   function startAudio(chart, S) {
     stopAudio();
-    const a = new Audio(S.song.audioUrl);
+    const a = new Audio(S.song.pistas ? S.song.pistas.karaoke : S.song.audioUrl);
+    a._pistas = S.song.pistas || null;
     a.preload = 'auto';
     a.volume = vol('music');
     G.audio = a; G.clock = { at: 0, perf: 0, playing: false };
@@ -1143,7 +1146,82 @@ window.GR = (() => {
     if (g) { const t = g.ctx.currentTime; g.dry.gain.cancelScheduledValues(t); g.dry.gain.setValueAtTime(0.0001, t); g.dry.gain.exponentialRampToValueAtTime(1, t + PAUSA.IN); }
     a.play().catch(() => {});
   }
-  function stopAudio() { megaStop(); if (G.audio) { G.audio.pause(); G.audio.removeAttribute('src'); G.audio.load(); G.audio = null; } }
+  // ------------------------------------------------------------------ voz original (pistas separadas)
+  // Una canción con pistas suena desde karaoke.mp3 (música y coros). Si «Voz original» (pausa) está por encima de 0,
+  // la voz principal (guia.mp3) suena encima. La LG solo reproduce un medio a la vez: la voz va por Web Audio,
+  // descodificada, se arranca en el mismo punto de la canción y, si se desvía más de GUIA.DRIFT, se recoloca.
+  // Con la voz a 0 no se descarga nada.
+  const GUIA = { DRIFT: 0.06, FADE: 0.04, CALMA: 1.5 };
+  let guia = null;                 // { a, gain, src, sg, off, t0, calma }
+  const guiaCache = { url: null, buf: null, prom: null };
+  G.guiaEstado = () => ({ cargada: !!guiaCache.buf, sonando: !!(guia && guia.src), recolocada: G.stats.guia || 0 });   // (para depurar)
+  G.vozNivel = c => { const v = c && c.state.settings ? Number(c.state.settings.voz) : 0; return Number.isFinite(v) ? Math.max(0, Math.min(10, Math.round(v))) : 0; };
+  G.conPistas = c => { const S = c && SONGS[c.state.songSel]; return !!(S && S.song && S.song.pistas); };
+  function guiaCortar() {
+    if (!guia || !guia.src) return;
+    const { src, sg } = guia, t = sg.context.currentTime;
+    guia.src = guia.sg = null;
+    try { sg.gain.cancelScheduledValues(t); sg.gain.setValueAtTime(sg.gain.value, t); sg.gain.linearRampToValueAtTime(0, t + GUIA.FADE); src.stop(t + GUIA.FADE + 0.01); } catch {}
+  }
+  function guiaSoltar() {
+    if (!guia) return;
+    guiaCortar();
+    try { guia.gain && guia.gain.disconnect(); } catch {}
+    guia = null;
+  }
+  function guiaBuffer(url, ctx) {
+    if (guiaCache.url !== url) Object.assign(guiaCache, { url, buf: null, prom: null });   // solo se guarda la de la canción actual
+    if (guiaCache.buf) return guiaCache.buf;
+    if (!guiaCache.prom) {
+      guiaCache.prom = fetch(url).then(r => { if (!r.ok) throw new Error(r.status); return r.arrayBuffer(); })
+        .then(b => new Promise((ok, ko) => ctx.decodeAudioData(b, ok, ko)))
+        .then(b => { if (guiaCache.url === url) guiaCache.buf = b; })
+        .catch(e => { console.warn('[voz original] no se pudo cargar:', e && e.message); });
+    }
+    return null;
+  }
+  function syncGuia(c) {
+    const a = G.audio, s = c.state;
+    if (guia && guia.a !== a) guiaSoltar();
+    const nivel = G.vozNivel(c), g = a && a._pistas && a._g;
+    if (!g || !nivel) { guiaCortar(); return; }
+    const buf = guiaBuffer(a._pistas.guia, g.ctx);
+    if (!buf) return;
+    if (!guia) { guia = { a, gain: g.ctx.createGain() }; guia.gain.connect(g.dry); }   // (por dry: la pausa la desvanece igual)
+    guia.gain.gain.value = (nivel / 10) * vol('music');
+    if (s.paused || a.paused || a._pausing || G.songEnded) { guiaCortar(); return; }
+    const pos = audioNowRaw(), ahora = g.ctx.currentTime;
+    if (guia.src) {
+      if (ahora < guia.calma || Math.abs(guia.off + (ahora - guia.t0) - pos) <= GUIA.DRIFT) return;
+      guiaCortar(); G.stats.guia = (G.stats.guia || 0) + 1;
+    }
+    if (pos >= buf.duration - 0.1) return;
+    const t = ahora + 0.03, off = pos + 0.03;
+    const src = g.ctx.createBufferSource(), sg = g.ctx.createGain();
+    src.buffer = buf; sg.gain.setValueAtTime(0, t); sg.gain.linearRampToValueAtTime(1, t + GUIA.FADE);
+    src.connect(sg); sg.connect(guia.gain); src.start(t, off);
+    Object.assign(guia, { src, sg, off, t0: t, calma: t + GUIA.CALMA });
+  }
+  // Pausa: fila «Voz original» con su barra (◀ ▮▮▮ ▶); en una canción sin pistas, «No disponible»
+  G.pausaItems = (c, items) => {
+    const it = items[1];
+    if (!it) return items;
+    const on = c.state.pauseF === 1, n = G.vozNivel(c), h = React.createElement;
+    if (!G.conPistas(c)) { it.arrow = h('span', { style: { fontSize: 24, fontWeight: 600, opacity: 0.75 } }, 'No disponible'); return items; }
+    const vacia = on ? 'rgba(255,255,255,0.35)' : '#d7d3d3';
+    it.arrow = h('span', { style: { display: 'flex', alignItems: 'center', gap: 14, fontSize: 26 } },
+      h('span', null, '◀'),
+      h('span', { style: { display: 'flex', gap: 4 } }, Array.from({ length: 10 }, (_, j) => h('span', { key: j, style: { width: 16, height: 26, background: j < n ? it.fg : vacia } }))),
+      h('span', null, '▶'),
+      h('span', { style: { width: 36, textAlign: 'right' } }, String(n)));
+    return items;
+  };
+  G.vozPaso = (c, d) => {
+    if (!G.conPistas(c)) { c.toast('Esta canción todavía no tiene la voz separada'); return; }
+    const n = Math.max(0, Math.min(10, G.vozNivel(c) + d));
+    if (n !== G.vozNivel(c)) c.setState({ settings: { ...c.state.settings, voz: n } });
+  };
+  function stopAudio() { megaStop(); guiaSoltar(); if (G.audio) { G.audio.pause(); G.audio.removeAttribute('src'); G.audio.load(); G.audio = null; } }
   G.stopAudio = stopAudio;   // (el diseño lo llama si se cancela la transición hacia el canto)
   // Retraso de salida del audio de un AudioContext (lo que tarda el sonido en salir por los altavoces de la tele).
   // Cuando la canción suena por Web Audio, el reloj de la letra y las cajas lo descuenta para ir con lo que se oye.
@@ -2006,6 +2084,7 @@ window.GR = (() => {
     }
     if (G.cam.el) G.cam.el.style.display = s.screen === 'sing' && G.cam.active && c.variant() === 'C' ? 'block' : 'none';
     if (s.screen === 'sing') syncVideo(c);
+    syncGuia(c);
     if (s.screen === 'sing') singBg(c, s);
     welcomeCovers(c, s);
     if (G.room && s.room !== G.room) c.setState({ room: G.room });

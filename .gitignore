@@ -18,3 +18,8 @@ docs/PRIVADO.local.md
 # Datos del servidor (récords)
 /server/data/
 __pycache__/
+
+# Pistas separadas (tools/separar-pistas.sh): entorno y copia maestra, fuera del repo
+.venv-pistas/
+pistas/
+modelos/

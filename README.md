@@ -11,7 +11,7 @@
 La tele es el escenario (**funciona en el navegador**) y cada móvil es un micrófono:
 escaneas el QR, eliges tu color y cantas. Gramola escucha el tono de cada voz y puntúa lo afinado que vas.
 
-![Versión](https://img.shields.io/badge/versi%C3%B3n-1.26.1202.0026-ec3013)
+![Versión](https://img.shields.io/badge/versi%C3%B3n-1.26.1210.1231-ec3013)
 ![Navegador](https://img.shields.io/badge/navegador-Edge%20%C2%B7%20Chrome%20%C2%B7%20Safari-1f6feb)
 ![PWA](https://img.shields.io/badge/micro-web%20%2B%20PWA-ec3013)
 ![Node.js 22+](https://img.shields.io/badge/Node.js-22%2B-5fa04e?logo=nodedotjs&logoColor=white)
@@ -90,6 +90,7 @@ escaneas el QR, eliges tu color y cantas. Gramola escucha el tono de cada voz y 
   **barra de aproximación** que se acerca a la letra y la toca justo cuando hay que cantar; sílabas que se pintan al cantarlas.
 - **Vibrato**: en las notas largas se detecta, se dibuja con ondas y purpurina y da puntos extra (ver [docs/PUNTUACION.md](docs/PUNTUACION.md)).
 - **Sonido**: «¡zzzup!» al moverse por cualquier opción, aplausos del público en los resultados y pausa que se desvanece con un «whooom».
+- **Voz original**: las canciones con pistas separadas suenan en versión karaoke (música y coros, sin la voz principal). En la pausa, «Voz original» sube o baja la voz del cantante de 0 a 10 con ← →: a 0 es karaoke puro y a 10 suena como el disco. En las que aún no tienen pistas sale «No disponible» y suenan como siempre.
 - **Mando**: las ayudas muestran los botones del mando de PlayStation (✕ ○ □ △ L1 R1); también funciona el mando de la tele.
 - **Aviso al arrancar**: tras el logo de nuvola, ~6 s indicando que es un proyecto gratuito, sin ánimo de lucro y sin relación con los artistas.
 - **Público**: quien no canta anima desde su móvil con 12 reacciones (aplausos, fuego, corazones…) que suben por la tele, y al acabar

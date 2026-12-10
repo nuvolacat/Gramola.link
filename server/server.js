@@ -154,6 +154,11 @@ function scanSongs(force) {
       cover: head.COVER ? base + encodeURIComponent(head.COVER) + '?v=' + mtimeOf(path.join(dir, head.COVER)) : null,
       hasVideo: !!head.VIDEO,
       megamix: megamixOf(dir, base),
+      // Pistas separadas (música con coros + voz principal): con las dos, la tele canta sobre karaoke.mp3 y la voz
+      // original se puede subir o bajar en la pausa (la voz suena desde guia.mp3)
+      pistas: fs.existsSync(path.join(dir, 'karaoke.mp3')) && fs.existsSync(path.join(dir, 'guia.mp3'))
+        ? { karaoke: base + 'karaoke.mp3?v=' + mtimeOf(path.join(dir, 'karaoke.mp3')), guia: base + 'guia.mp3?v=' + mtimeOf(path.join(dir, 'guia.mp3')) }
+        : null,
       isNew: !!novedades[d.name],
       draft: fs.existsSync(path.join(dir, 'borrador.json')),
       newAt: novedades[d.name] || null,
