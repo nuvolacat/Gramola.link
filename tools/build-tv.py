@@ -120,6 +120,11 @@ sub("{k:'lang',label:'Idioma',type:'seg',opts:['Castellano','Català'],help:'Idi
 
 sub("' / 0'+SET_ROWS.length", "' / '+String(SET_ROWS.length).padStart(2,'0')", name='Ajustes: contador con 10 filas o más')
 
+# Avisos (toasts) abajo a la DERECHA: a la izquierda tapaban la lista de jugadores de la sala
+sub('<div style="position:absolute;left:96px;bottom:150px;display:flex;flex-direction:column;align-items:flex-start;gap:8px;pointer-events:none;z-index:50">{{ toastEl }}</div>',
+    '<div style="position:absolute;right:96px;bottom:44px;display:flex;flex-direction:column;align-items:flex-end;gap:8px;pointer-events:none;z-index:50">{{ toastEl }}</div>',
+    name='avisos abajo a la derecha')
+
 # --- «Elegir canción» (Ajustes → Jukebox y Pásalo; idea del PR #4 de Fabbbrrr): la lista se abre antes de cada canción
 sub("startSetup(){const l=this.songsList();if(!l.length)return;const song=l[Math.min(this.state.songF,l.length-1)];",
     "startSetup(){const l=this.songsList();if(!l.length)return;const song=l[Math.min(this.state.songF,l.length-1)];if(GR.elegida(this,song))return;", name='elegir: sin Preparar en Jukebox y Pásalo')

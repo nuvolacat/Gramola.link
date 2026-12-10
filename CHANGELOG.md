@@ -2,6 +2,9 @@
 
 Versiones con el esquema `1.AA.MMDD.HHMM` (fecha y hora del despliegue).
 
+## 1.26.1210.2154
+- Tele: los avisos («… se ha unido», etc.) salen abajo a la derecha, en la fila de las teclas, en vez de abajo a la izquierda, donde tapaban la lista de jugadores de la sala.
+
 ## 1.26.1210.1439
 - Micro (app): fuera la opción «Bajar el brillo al cantar». La app ya no oscurece la pantalla al cantar. «Pantalla siempre encendida» sigue igual.
 
