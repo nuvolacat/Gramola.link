@@ -2,6 +2,9 @@
 
 Versiones con el esquema `1.AA.MMDD.HHMM` (fecha y hora del despliegue).
 
+## 1.26.1210.1439
+- Micro (app): fuera la opción «Bajar el brillo al cantar». La app ya no oscurece la pantalla al cantar. «Pantalla siempre encendida» sigue igual.
+
 ## 1.26.1210.1424
 - Tele, canciones con pistas separadas: la música (karaoke.mp3) y la voz original (guia.mp3) suenan ahora las dos por Web Audio, descodificadas y arrancadas en el mismo instante del mismo reloj, y la letra se calcula con ese reloj. En la LG el reproductor de la tele añadía un retraso propio a la música, que iba desfasada respecto a la voz y a la letra. La pista se descarga durante la cuenta atrás. Si el contexto de audio no está activo, se reproduce como antes.
 

@@ -47,7 +47,6 @@ const AJ = [
   { k: 'vibBotones', t: 'Vibrar al tocar', d: 'Un toque suave al pulsar los botones, leer el QR o hacer la foto.', si: puedeVibrar },
   { k: 'vibCantar', t: 'Vibrar al acertar', d: 'Cuando cantas bien una nota dorada o te sale una frase perfecta.', si: puedeVibrar },
   { k: 'pantalla', t: 'Pantalla siempre encendida', d: 'Si la desactivas y el móvil se bloquea, el micro deja de oírte.', si: true },
-  { k: 'brillo', t: 'Bajar el brillo al cantar', d: 'La pantalla se oscurece durante la canción para ahorrar batería y vuelve al acabar.', si: nativo },
   { k: 'bateria', t: 'Avisar con poca batería', d: 'Te avisa si queda poca batería o si el modo de ahorro está activado: puede frenar el micro.', si: nativo },
   { k: 'reacciones', t: 'Reacciones del público', d: 'Mientras otro canta, manda aplausos, fuego o corazones que salen en la tele.', si: true },
   { k: 'votar', t: 'Votar las actuaciones', d: 'Al acabar una canción que no has cantado, puntúa de 1 a 5 estrellas a quien ha cantado.', si: true },
@@ -67,7 +66,6 @@ function aplicarAjuste(k) {
     if (nat) nat.pantalla({ encendida: aj('pantalla') }).catch(() => {});
     if (aj('pantalla')) { if (joined) keepAwake(); } else { letSleep(); $('tip-awake').hidden = true; }
   }
-  if (k === 'brillo' && nat && screen === 's-sing') nat.brillo({ bajo: aj('brillo') }).catch(() => {});
   if (k === 'bateria') revisarBateria();
   if (k === 'reacciones') verReacciones(lastState);
   if (k === 'votar') verVotar(lastState);
@@ -249,8 +247,7 @@ function show(id) {
   screen = id;
   document.querySelectorAll('.screen').forEach(s => s.classList.toggle('on', s.id === id));
   if (antes !== id) entrada($(id), fromPop);
-  // App: brillo bajo mientras se canta (si está activado) y aviso de batería en «Esperando»
-  if (nat && aj('brillo') && (id === 's-sing') !== (antes === 's-sing')) nat.brillo({ bajo: id === 's-sing' }).catch(() => {});
+  // App: aviso de batería en «Esperando» (el brillo no se toca nunca)
   if (id === 's-sing' && antes !== 's-sing' && !$('s-sing').classList.contains('calib')) $('sing-pts').textContent = '0';   // canción nueva: los puntos empiezan de cero
   clearInterval(batT);
   if (id === 's-wait') { revisarBateria(); batT = setInterval(revisarBateria, 60000); } else $('tip-bat').hidden = true;

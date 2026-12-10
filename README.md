@@ -11,7 +11,7 @@
 La tele es el escenario (**funciona en el navegador**) y cada móvil es un micrófono:
 escaneas el QR, eliges tu color y cantas. Gramola escucha el tono de cada voz y puntúa lo afinado que vas.
 
-![Versión](https://img.shields.io/badge/versi%C3%B3n-1.26.1210.1424-ec3013)
+![Versión](https://img.shields.io/badge/versi%C3%B3n-1.26.1210.1439-ec3013)
 ![Navegador](https://img.shields.io/badge/navegador-Edge%20%C2%B7%20Chrome%20%C2%B7%20Safari-1f6feb)
 ![PWA](https://img.shields.io/badge/micro-web%20%2B%20PWA-ec3013)
 ![Node.js 22+](https://img.shields.io/badge/Node.js-22%2B-5fa04e?logo=nodedotjs&logoColor=white)
@@ -112,7 +112,7 @@ el código de la sala para entrar desde la app escaneando otra vez o escribiénd
 - **Calentar la voz**: respiración guiada y escalas que el móvil toca y tú repites, comprobadas con la misma detección de tono.
 - **Afinador y rango de voz**: qué nota cantas, cuánto te desvías y entre qué notas llega tu voz.
 - **Animar y votar** cuando cantan los demás (ver *Público*).
-- **Ajustes**: cada función se puede desactivar (vibración, pantalla siempre encendida, brillo bajo al cantar, aviso de batería,
+- **Ajustes**: cada función se puede desactivar (vibración, pantalla siempre encendida, aviso de batería,
   reacciones, votos, historial, usar siempre el micro del móvil).
 - **La pantalla no se apaga** mientras se canta (Screen Wake Lock, con un plan B para móviles sin él): si se apagara, el micro dejaría de oír.
 - Al reabrir la app durante una partida vuelve a su sala con su color, y se reconecta solo si se corta la wifi.
