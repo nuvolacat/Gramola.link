@@ -2,6 +2,11 @@
 
 Versiones con el esquema `1.AA.MMDD.HHMM` (fecha y hora del despliegue).
 
+## 1.26.1210.1233
+- Tele, Ajustes: nueva opción **«Jukebox y Pásalo»**, con *Al azar* (como hasta ahora, por defecto) o *Elegir canción*. Con *Elegir canción*, el Jukebox abre la lista, canta la elegida sin pasar por «Preparar» y al acabar vuelve a la lista; en Pásalo, cada turno abre la lista y sale con la canción elegida (atrás vuelve a Pásalo). Idea del PR #4 de Fabbbrrr.
+- Ajustes: el contador de filas ya no pone «010» con diez opciones.
+- Pausa, «Voz original» en una canción sin pistas: el aviso sale una vez y no se apila al pulsar ← → varias veces.
+
 ## 1.26.1210.1231
 - Tele, **voz original**: las canciones con pistas separadas (`karaoke.mp3` + `guia.mp3`) suenan en versión karaoke, con la música y los coros pero sin la voz principal. En la pausa, nueva fila **«Voz original»** debajo de «Seguir»: con ← → se sube o baja la voz del cantante de 0 a 10 (0 = karaoke, 10 = como el disco); se guarda con los demás ajustes. La voz suena por Web Audio, descodificada solo cuando está por encima de 0, y se mantiene sincronizada con la canción (se recoloca si se desvía más de 60 ms). Las canciones sin pistas muestran «No disponible» y suenan como siempre. `/api/songs` publica `pistas: { karaoke, guia }`.
 - `tools/separar-pistas.sh`: separa las canciones con Mel-RoFormer Karaoke en un Mac con Apple Silicon y sube las dos pistas a su carpeta. Idea de partida: el PR #3 de Fabbbrrr (quitar la voz de la canción).

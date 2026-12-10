@@ -54,7 +54,7 @@ sub("{'60':1960,'80':1980,'90':1990,'00':2000,'10':2010}[DECS[s.dec]]", "GR.deca
 sub("room:'MOKA'", "room:GR.room||'····'", name='sala')
 sub("count:this.props.lobbyPlayers??4", "count:0", name='count')
 sub("settings:{diff:1,delay:110,music:8,fx:6,trail:this.props.showTrail===false?0:1,lyr:0,lang:0}",
-    "settings:GR.loadSettings({diff:1,delay:110,music:8,fx:6,trail:1,lyr:0,lang:0,voz:0})", name='ajustes')
+    "settings:GR.loadSettings({diff:1,delay:110,music:8,fx:6,trail:1,lyr:0,lang:0,voz:0,elegir:0})", name='ajustes')
 
 # --- pausa: «Voz original» debajo de «Seguir» (pistas separadas: karaoke.mp3 + guia.mp3), se sube y baja con ← →
 sub("pauseItems:opt(['Seguir','Reiniciar canción','Ajustes de audio','Salir'],s.pauseF,i=>this.pauseAct(i)),",
@@ -96,7 +96,7 @@ sub("py(p,L){return L.y+L.h-56-(p/12)*(L.h-112);}", "py(p,L){return L.y+L.h-56-(
 sub("this.props.videoUrl", "GR.videoUrl(this)", count=0, name='vídeo')
 sub("this.chart=null;this.showResults(rows,rows[0].score>recN", "GR.saveRecord(this,rows);this.chart=null;this.showResults(rows,rows[0].score>recN", name='récords')
 sub("this.setState({mode:'jukebox',songSel:0,singers:[],jq:[1,2,3,4]},()=>this.startSing())",
-    "this.setState({mode:'jukebox',songSel:GR.randSong(),singers:[],jq:GR.jq()},()=>this.startSing())", name='jukebox')
+    "(this.state.settings.elegir?this.go('songs',{zone:'grid',mode:'jukebox'}):this.setState({mode:'jukebox',songSel:GR.randSong(),singers:[],jq:GR.jq()},()=>this.startSing()))", name='jukebox')
 sub("beats(phase){", "beats(phase){return GR.beats(this,phase);", name='calibración')
 
 # --- videoclip con sus colores originales (decisión del usuario, 01-nov-2026), sin bucle: lo sincroniza el puente
@@ -114,7 +114,23 @@ sub("drawBg(c,dt){const sc=this.state.screen;", "drawBg(c,dt){if(GR.skipBg&&GR.s
 sub("fontSize:32,fontWeight:800}},'A'),h('span',null,'para continuar')", "fontSize:26,fontWeight:800}},'OK'),h('span',null,'para continuar')", name='Pulsa OK')
 
 # --- Ajustes sin la opción de idioma (la app solo va en castellano)
-sub("{k:'lang',label:'Idioma',type:'seg',opts:['Castellano','Català'],help:'Idioma de la interfaz en la tele y en los móviles.'},", "", name='sin idioma en Ajustes')
+sub("{k:'lang',label:'Idioma',type:'seg',opts:['Castellano','Català'],help:'Idioma de la interfaz en la tele y en los móviles.'},",
+    "{k:'elegir',label:'Jukebox y Pásalo',type:'seg',opts:['Al azar','Elegir canción'],help:'Al azar: el Jukebox encadena canciones solo y en Pásalo la canción sale por sorteo. Elegir canción: antes de cada canción se abre la lista para escogerla.'},",
+    name='Ajustes: sin idioma, con «Jukebox y Pásalo»')
+
+sub("' / 0'+SET_ROWS.length", "' / '+String(SET_ROWS.length).padStart(2,'0')", name='Ajustes: contador con 10 filas o más')
+
+# --- «Elegir canción» (Ajustes → Jukebox y Pásalo; idea del PR #4 de Fabbbrrr): la lista se abre antes de cada canción
+sub("startSetup(){const l=this.songsList();if(!l.length)return;const song=l[Math.min(this.state.songF,l.length-1)];",
+    "startSetup(){const l=this.songsList();if(!l.length)return;const song=l[Math.min(this.state.songF,l.length-1)];if(GR.elegida(this,song))return;", name='elegir: sin Preparar en Jukebox y Pásalo')
+sub("finishSing(){if(this.state.mode==='jukebox'){this.jukeNext();return;}",
+    "finishSing(){if(this.state.mode==='jukebox'){if(this.state.settings.elegir){this.chart=null;this.go('songs',{zone:'grid',mode:'jukebox'});}else this.jukeNext();return;}", name='elegir: Jukebox vuelve a la lista')
+sub("songSel:Math.floor(Math.random()*SONGS.length)});}",
+    "songSel:this._pCancion!=null?this._pCancion:Math.floor(Math.random()*SONGS.length)});this._pCancion=null;}", name='elegir: Pásalo con la canción elegida')
+sub("else if(a==='ok')this.filterAct(s.filterF);else if(a==='back')this.go('menu');}",
+    "else if(a==='ok')this.filterAct(s.filterF);else if(a==='back')this.go(s.mode==='party'?'party':'menu');}", name='elegir: atrás a Pásalo (filtros)')
+sub("else if(a==='ok')this.startSetup();else if(a==='back')this.go('menu');}}",
+    "else if(a==='ok')this.startSetup();else if(a==='back')this.go(s.mode==='party'?'party':'menu');}}", name='elegir: atrás a Pásalo (rejilla)')
 
 # --- letra centrada en pantalla (el diseño la alinea a la izquierda); nunca empieza antes de x0
 sub("const base=C.bg,dim=C.n5,fill=C.red5;", "const base=C.bg,dim=C.n5,fill=C.red5;const cx=w=>Math.max(x0,960-w/2);", name='letra: centro')
@@ -331,7 +347,7 @@ sub("return {name:s.name,color:s.color,shape:s.shape,score:Math.round(this.score
 # Pásalo: un equipo que se queda sin jugadores no deja la pantalla en blanco
 sub("turnPlayer(p){const ids=this.teamIds(p,p.turn);return ids[", "turnPlayer(p){const ids=this.teamIds(p,p.turn);if(!ids.length)return null;return ids[", name='Pásalo: equipo vacío')
 sub("partyGo(){const p=this.state.party,P0=PLAYERS[this.turnPlayer(p)];this.beginCount(",
-    "partyGo(){const p=this.state.party,pi=this.turnPlayer(p);if(pi==null){this.toast('Ese equipo se ha quedado sin jugadores');this.P({step:'teams'});return;}const P0=PLAYERS[pi];this.beginCount(", name='Pásalo: ir sin jugador')
+    "partyGo(){const p=this.state.party,pi=this.turnPlayer(p);if(pi==null){this.toast('Ese equipo se ha quedado sin jugadores');this.P({step:'teams'});return;}if(this.state.settings.elegir&&this._pCancion==null){this.go('songs',{zone:'grid',mode:'party'});return;}const P0=PLAYERS[pi];this.beginCount(", name='Pásalo: ir sin jugador')
 sub("if(sp==='turn'){const pi=this.turnPlayer(p);V.turnName=PLAYERS[pi][0];", "if(sp==='turn'){const pi=this.turnPlayer(p);V.turnName=pi==null?'—':PLAYERS[pi][0];", name='Pásalo: nombre del turno')
 # Preparar partida: un jugador que se ha ido (fila sin nombre) no se convierte en cantante fantasma
 sub("singersFromSetup(){const m=this.state.mode;return this.state.setup.map((s,i)=>{if(this.isOff(i))return null;",

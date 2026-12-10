@@ -11,7 +11,7 @@
 La tele es el escenario (**funciona en el navegador**) y cada móvil es un micrófono:
 escaneas el QR, eliges tu color y cantas. Gramola escucha el tono de cada voz y puntúa lo afinado que vas.
 
-![Versión](https://img.shields.io/badge/versi%C3%B3n-1.26.1210.1231-ec3013)
+![Versión](https://img.shields.io/badge/versi%C3%B3n-1.26.1210.1233-ec3013)
 ![Navegador](https://img.shields.io/badge/navegador-Edge%20%C2%B7%20Chrome%20%C2%B7%20Safari-1f6feb)
 ![PWA](https://img.shields.io/badge/micro-web%20%2B%20PWA-ec3013)
 ![Node.js 22+](https://img.shields.io/badge/Node.js-22%2B-5fa04e?logo=nodedotjs&logoColor=white)
@@ -75,8 +75,8 @@ escaneas el QR, eliges tu color y cantas. Gramola escucha el tono de cada voz y 
 | 🎙️ **Cantar** | Solo o todos a la vez (hasta 8 micros), cada uno con su estela y su marcador. |
 | ⚔️ **Duelo** | Dos jugadores o dos equipos cara a cara, con barra de tira y afloja. |
 | 🎶 **Megamix** | El estribillo de 4, 6 u 8 canciones al azar (sin repetir artista), seguidas y con fundido cruzado; entre una y otra se anuncia la siguiente. |
-| 🎲 **Pásalo** | Equipos, ruleta de 8 retos (*sin ver la letra, canta más agudo, susurrando…*), turnos, marcador y campeones. |
-| 📺 **Jukebox** | La letra en grande y sin puntos, para cantar todos; cola automática de canciones. |
+| 🎲 **Pásalo** | Equipos, ruleta de 8 retos (*sin ver la letra, canta más agudo, susurrando…*), turnos, marcador y campeones. La canción de cada turno sale por sorteo o, con *Ajustes → Jukebox y Pásalo → Elegir canción*, se escoge en la lista. |
+| 📺 **Jukebox** | La letra en grande y sin puntos, para cantar todos; cola automática de canciones (o, con *Elegir canción*, se escoge cada una en la lista). |
 | 🏆 **Récords** | Salón de la fama por canción, cantantes con más canciones, rachas y rangos. |
 | ⚙️ **Ajustes** | Dificultad, **calibración del retraso del micro cantando**, volúmenes, estela, tamaño de letra, gestión de la sala y **Créditos** (qué es Gramola, licencias de todo lo que usa y contacto para retirar contenidos; también con △ en la bienvenida). |
 

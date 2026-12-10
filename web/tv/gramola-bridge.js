@@ -35,7 +35,7 @@ window.GR = (() => {
   // ------------------------------------------------------------------ ajustes guardados
   // Ajustes guardados: cada valor dentro de su rango (un localStorage tocado a mano no deja la pantalla en blanco)
   G.loadSettings = def => {
-    const s = { ...def, ...LS.get('gramola-ajustes', {}) }, R = { diff: [0, 2], delay: [0, 400], music: [0, 10], fx: [0, 10], trail: [0, 1], lyr: [0, 1], lang: [0, 1], voz: [0, 10] };
+    const s = { ...def, ...LS.get('gramola-ajustes', {}) }, R = { diff: [0, 2], delay: [0, 400], music: [0, 10], fx: [0, 10], trail: [0, 1], lyr: [0, 1], lang: [0, 1], voz: [0, 10], elegir: [0, 1] };
     for (const k in R) { const v = Number(s[k]); s[k] = Number.isFinite(v) ? Math.max(R[k][0], Math.min(R[k][1], Math.round(v))) : def[k]; }
     return s;
   };
@@ -1202,6 +1202,15 @@ window.GR = (() => {
     src.connect(sg); sg.connect(guia.gain); src.start(t, off);
     Object.assign(guia, { src, sg, off, t0: t, calma: t + GUIA.CALMA });
   }
+  // Ajustes → «Jukebox y Pásalo: Elegir canción»: la canción elegida en la lista va directa, sin «Preparar»
+  // (no hay jugadores que preparar). Jukebox: canta esa y, al acabar, vuelve a la lista. Pásalo: sale el turno con ella.
+  G.elegida = (c, song) => {
+    const m = c.state.mode, i = SONGS.indexOf(song);
+    if (i < 0 || (m !== 'jukebox' && m !== 'party')) return false;
+    if (m === 'jukebox') c.setState({ songSel: i, singers: [], jq: G.jq() }, () => c.startSing());
+    else { c._pCancion = i; c.partyGo(); }
+    return true;
+  };
   // Pausa: fila «Voz original» con su barra (◀ ▮▮▮ ▶); en una canción sin pistas, «No disponible»
   G.pausaItems = (c, items) => {
     const it = items[1];
@@ -1217,7 +1226,7 @@ window.GR = (() => {
     return items;
   };
   G.vozPaso = (c, d) => {
-    if (!G.conPistas(c)) { c.toast('Esta canción todavía no tiene la voz separada'); return; }
+    if (!G.conPistas(c)) { const t = performance.now(); if (!(t - (G._vozAviso || 0) < 3200)) { G._vozAviso = t; c.toast('Esta canción todavía no tiene la voz separada'); } return; }
     const n = Math.max(0, Math.min(10, G.vozNivel(c) + d));
     if (n !== G.vozNivel(c)) c.setState({ settings: { ...c.state.settings, voz: n } });
   };
