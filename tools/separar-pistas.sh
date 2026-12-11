@@ -30,7 +30,9 @@ while IFS='|' read -r d a <&3; do
   mkdir -p "$dst"; rm -rf "$TMP/w"; mkdir "$TMP/w"; T=$(date +%s)
   if [ ! -f "$dst/karaoke.mp3" ] || [ ! -f "$dst/guia.mp3" ]; then
     ssh "${O[@]}" -n "$H" "cat \"$R/$d/$a\"" > "$TMP/w/original.${a##*.}" || { echo "FALLO $i/$N $d: no se pudo bajar"; continue; }
-    taskpolicy -b "$PY" "$TMP/w/original.${a##*.}" -m "$MODELO" --model_file_dir "$MODELOS" --output_dir "$TMP/w" \
+    # se pasa a WAV antes: algunos MP3 hacen fallar al separador («Unspecified internal error»)
+    ffmpeg -nostdin -v error -y -i "$TMP/w/original.${a##*.}" -ar 44100 -ac 2 "$TMP/w/entrada.wav" || { echo "FALLO $i/$N $d: wav"; continue; }
+    taskpolicy -b "$PY" "$TMP/w/entrada.wav" -m "$MODELO" --model_file_dir "$MODELOS" --output_dir "$TMP/w" \
       --output_format WAV --mdxc_overlap 2 --log_level error >/dev/null 2>"$TMP/w/err" </dev/null
     ins=$(ls "$TMP"/w/*.wav 2>/dev/null | grep -i instrumental | head -1); voc=$(ls "$TMP"/w/*.wav 2>/dev/null | grep -i vocals | head -1)
     if [ -z "$ins" ] || [ -z "$voc" ]; then echo "FALLO $i/$N $d: $(tail -1 "$TMP/w/err")"; continue; fi
